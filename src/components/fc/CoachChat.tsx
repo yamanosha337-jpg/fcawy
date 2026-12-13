@@ -13,7 +13,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
 import { usableKeys } from "@/lib/coach-keys";
 import { CoachKeys } from "./CoachKeys";
-import thinkingAsset from "@/assets/coach-thinking.gif.asset.json";
 
 type Img = { type: "file"; mediaType: string; filename: string; url: string };
 /** Shrink to max 1280px JPEG data URL so uploads stay small and reliable. */
@@ -137,6 +136,7 @@ function toolLabel(part: ToolPart, L: Tr) {
   if (name === "searchPlayers") return L(`بدوّر على ${s(i["name"]) || "لاعب"}`, `Looking up ${s(i["name"]) || "a player"}`);
   if (name === "findPlayers") return L(`بقارن أحسن كروت ${s(i["position"])}`.trim(), `Comparing best ${s(i["position"])} cards`.trim());
   if (name === "searchGuides") return L(`بقرا الجايدات: ${s(i["query"])}`.trim(), `Reading guides: ${s(i["query"])}`.trim());
+  if (name === "compareCards") return L("بحسب الأوفر عند نفس الرانك", "Comparing OVR at the same rank");
   return L("بجمع المصادر", "Checking sources");
 }
 
@@ -368,7 +368,6 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
             <div role="status" aria-live="polite" className="coach-in flex items-center gap-3">
               <Avatar />
               <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-background/40 px-3 py-2">
-                <img src={thinkingAsset.url} alt="" className="size-9 shrink-0 mix-blend-screen" />
                 <div className="text-sm">
                   <p className="flex items-center gap-2">{t("coachThinking")} <span className="inline-flex gap-0.5"><i className="coach-dot" /><i className="coach-dot [animation-delay:.2s]" /><i className="coach-dot [animation-delay:.4s]" /></span></p>
                   {elapsed >= 10 && <p className="mt-0.5 text-xs text-muted-foreground">{t("coachSlow")} {lang === "ar" ? `(${elapsed} ثانية)` : `(${elapsed}s)`}</p>}
