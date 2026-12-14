@@ -83,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" },
       { title: "FC Hub 27 — FC Mobile players, codes & AI coach" },
       { name: "description", content: "Compare FC Mobile 27 players, redeem codes, upgrade cards and ask an AI coach about your squad." },
             { property: "og:title", content: "FC Hub 27" },
