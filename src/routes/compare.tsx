@@ -1,11 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { compareStore, useCompare } from "@/lib/compare-store";
 import { StatBars } from "@/components/fc/StatBars";
 import { faceStats } from "@/components/fc/PlayerSheet";
 import { programLabel } from "@/lib/fc-types";
-import { X } from "lucide-react";
+import { ChevronUp, Plus, X } from "lucide-react";
+import { PlayerPicker } from "@/components/fc/PlayerPicker";
 import { PlayerArtwork, PlayerPlaystyles } from "@/components/fc/PlayerArtwork";
 
 export const Route = createFileRoute("/compare")({
@@ -25,25 +27,24 @@ export const Route = createFileRoute("/compare")({
 const ATTRS = ["acceleration", "sprintSpeed", "finishing", "shotPower", "longShot", "shortPassing", "longPassing", "vision", "dribbling", "ballControl", "agility", "reactions", "standingTackle", "slidingTackle", "marking", "strength", "stamina", "jumping"];
 
 function ComparePage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const players = useCompare();
-  if (players.length === 0) {
-    return (
-      <div className="py-20 text-center">
-        <h1 className="text-5xl">{t("compare")}</h1>
-        <p className="mt-2 text-muted-foreground">{t("pickTwo")}</p>
-        <Button asChild className="mt-6"><Link to="/players">{t("players")}</Link></Button>
-      </div>
-    );
-  }
+  const [open, setOpen] = useState<boolean | null>(null);
+  const showPicker = open ?? players.length < 2;
   const ref = players[0];
-  if (!ref) return null;
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-3">
+    <div className="space-y-5">
+      <div className="flex items-center gap-2">
         <h1 className="text-5xl">{t("compare")}</h1>
-        <Button variant="ghost" className="ms-auto" onClick={() => compareStore.clear()}>{t("clear")}</Button>
+        <Button variant={showPicker ? "secondary" : "default"} className="ms-auto" onClick={() => setOpen(!showPicker)}>
+          {showPicker ? <><ChevronUp /> {lang === "ar" ? "إخفاء البحث" : "Hide search"}</> : <><Plus /> {lang === "ar" ? "إضافة لاعب" : "Add player"}</>}
+        </Button>
+        {players.length > 0 && <Button variant="ghost" onClick={() => compareStore.clear()}>{t("clear")}</Button>}
       </div>
+      {showPicker && <PlayerPicker />}
+      {players.length === 0 && <p className="py-6 text-center text-muted-foreground">{t("pickTwo")}</p>}
+      {ref && (
+        <>
       <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${players.length}, minmax(0, 1fr))` }}>
         {players.map((p, i) => (
           <div key={p.id} className="relative space-y-3 rounded-2xl border border-border bg-gradient-card p-3">
@@ -79,6 +80,8 @@ function ComparePage() {
             </tbody>
           </table>
         </div>
+      )}
+        </>
       )}
     </div>
   );

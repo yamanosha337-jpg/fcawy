@@ -47,7 +47,7 @@ function CodesPage() {
       </section>
       <section className="space-y-3">
         <h2 className="text-3xl text-muted-foreground">{t("expiredCodes")}</h2>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {expired.map((c) => <CodeRow key={c.code} code={c} />)}
         </div>
       </section>

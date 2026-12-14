@@ -59,7 +59,7 @@ function NewsPage() {
           </div>
         </TabsContent>
         <TabsContent value="fb" className="mt-4 space-y-4">
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {FB_PAGES.map((p) => (
               <div key={p.href} className="overflow-hidden rounded-2xl border border-border bg-card">
                 <div className="flex items-center justify-between p-3">

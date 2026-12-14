@@ -39,20 +39,20 @@ function Index() {
   ] as const;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 md:space-y-8">
       <section className="relative overflow-hidden rounded-3xl border border-border">
         <img src={hero} alt="" width={1600} height={640} className="absolute inset-0 h-full w-full object-cover opacity-70" />
-        <div className="relative bg-gradient-to-t from-background via-background/60 to-transparent px-6 pb-8 pt-24 md:px-10 md:pt-36">
-          <h1 className="text-6xl leading-none md:text-8xl"><span className="text-gradient-primary">FC MOBILE 27</span></h1>
-          <p className="mt-2 max-w-xl text-lg">
+        <div className="relative bg-gradient-to-t from-background via-background/60 to-transparent px-5 pb-6 pt-14 md:px-10 md:pb-8 md:pt-36">
+          <h1 className="text-5xl leading-none md:text-8xl"><span className="text-gradient-primary">FC MOBILE 27</span></h1>
+          <p className="mt-2 max-w-xl text-base md:text-lg">
             {lang === "ar" ? "كل اللي محتاجه في مكان واحد: لاعبين، مقارنات، أكواد، وكوتش ذكي يحلل تشكيلتك." : "Everything in one place: players, comparisons, codes and an AI coach that reads your squad."}
           </p>
         </div>
       </section>
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {tiles.map((x) => (
-          <Link key={x.to} to={x.to} className="flex items-center gap-3 rounded-2xl border border-border bg-gradient-card p-4 transition hover:border-primary hover:shadow-glow">
-            <x.icon className="size-7 text-primary" /><span className="font-display text-2xl">{x.label}</span>
+          <Link key={x.to} to={x.to} className="flex items-center gap-2.5 rounded-2xl border border-border bg-gradient-card p-3 transition hover:border-primary hover:shadow-glow md:gap-3 md:p-4">
+            <x.icon className="size-6 shrink-0 text-primary md:size-7" /><span className="min-w-0 truncate font-display text-xl md:text-2xl">{x.label}</span>
           </Link>
         ))}
       </section>
@@ -62,7 +62,7 @@ function Index() {
           <Link to="/codes" className="text-sm text-primary">{t("seeAll")}</Link>
         </div>
         {codes.data && !codes.data.some((c) => c.active) && <p className="text-sm text-muted-foreground">{t("noActive")}</p>}
-        <div className="grid gap-3 md:grid-cols-2">{shownCodes.map((c) => <CodeRow key={c.code} code={c} />)}</div>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">{shownCodes.map((c) => <CodeRow key={c.code} code={c} />)}</div>
       </section>
       <section className="space-y-3">
         <div className="flex items-center justify-between">
