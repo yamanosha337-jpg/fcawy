@@ -35,7 +35,7 @@ export function PlayerSheet({ player, onClose }: { player: Player | null; onClos
         <SheetHeader>
           <SheetTitle className="font-display text-3xl">{player.fullName || player.playerName}</SheetTitle>
         </SheetHeader>
-        <div className="mx-auto grid max-w-3xl gap-6 px-4 pb-8 md:grid-cols-[220px_1fr]">
+        <div className="mx-auto grid max-w-3xl grid-cols-1 gap-6 px-4 pb-8 md:grid-cols-[220px_1fr]">
           <div className="relative rounded-2xl bg-gradient-card p-3">
             <PlayerArtwork player={player} ovr={up.ovr} />
             <div className="mt-2 flex flex-wrap justify-center gap-1">

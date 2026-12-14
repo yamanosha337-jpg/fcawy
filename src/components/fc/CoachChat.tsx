@@ -4,7 +4,7 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import {
-  ArrowDown, ArrowUp, Bot, Calculator, Check, Coins, Copy, History, ImagePlus, LoaderCircle,
+  ArrowDown, ArrowUp, Bot, Calculator, Check, Coins, Copy, History, Home, ImagePlus, LoaderCircle,
   MessageSquarePlus, RotateCcw, Search, Sparkles, Square, Trash2, TriangleAlert, X,
 } from "lucide-react";
 import { buildMemory, peekCoachDraft, clearCoachDraft, deleteThread, getThread, loadThreads, newThreadId, saveThread, type CoachThread } from "@/lib/coach-history";
@@ -55,7 +55,7 @@ function CoachLayout({ threadId }: { threadId: string }) {
   };
   const list = <HistoryList threads={threads} activeId={threadId} onNew={startNew} onRemove={remove} onPick={() => setHistoryOpen(false)} />;
   return (
-    <div className="mx-auto flex h-[calc(100dvh-11rem)] min-h-[26rem] max-w-6xl gap-3 md:h-[calc(100dvh-8.5rem)]">
+    <div className="fixed inset-0 z-50 flex bg-background md:static md:inset-auto md:z-auto md:mx-auto md:h-[calc(100dvh-8.5rem)] md:max-w-6xl md:gap-3 md:bg-transparent">
       <aside className="hidden w-64 shrink-0 flex-col overflow-hidden rounded-3xl border border-border/60 bg-card/50 backdrop-blur md:flex">{list}</aside>
       {historyOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
@@ -66,6 +66,10 @@ function CoachLayout({ threadId }: { threadId: string }) {
               <Button size="icon" variant="ghost" aria-label={L("إغلاق", "Close")} onClick={() => setHistoryOpen(false)}><X /></Button>
             </div>
             {list}
+            <div className="grid grid-cols-2 gap-2 border-t border-border p-3">
+              <Button asChild variant="secondary" size="sm"><Link to="/ovr-calculator" onClick={() => setHistoryOpen(false)}><Calculator /> OVR</Link></Button>
+              <Button asChild variant="secondary" size="sm"><Link to="/budget-calculator" onClick={() => setHistoryOpen(false)}><Coins /> {L("الميزانية", "Budget")}</Link></Button>
+            </div>
           </div>
         </div>
       )}
@@ -323,25 +327,26 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
 
   return (
     <section
-      className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-3xl border border-border/60 bg-card/50 shadow-2xl backdrop-blur"
+      className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background md:rounded-3xl md:border md:border-border/60 md:bg-card/50 md:shadow-2xl md:backdrop-blur"
       onDragEnter={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); dragDepth.current++; setDragging(true); } }}
       onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) e.preventDefault(); }}
       onDragLeave={() => { dragDepth.current = Math.max(0, dragDepth.current - 1); if (dragDepth.current === 0) setDragging(false); }}
       onDrop={(e) => { e.preventDefault(); dragDepth.current = 0; setDragging(false); void addFiles(Array.from(e.dataTransfer.files)); }}
     >
       <header className="flex items-center gap-2 border-b border-border/60 px-3 py-2.5 md:px-4">
-        <Button size="icon" variant="ghost" className="md:hidden" aria-label={L("المحادثات", "Chats")} onClick={onOpenHistory}><History /></Button>
+        <Button asChild size="icon" variant="ghost" className="md:hidden"><Link to="/" aria-label={L("الرئيسية", "Home")}><Home /></Link></Button>
         <span className="relative">
-          <Avatar className="size-10" />
+          <Avatar className="size-9 md:size-10" />
           <span className={`absolute -bottom-0.5 -end-0.5 size-3 rounded-full border-2 border-card ${busy ? "animate-pulse bg-accent" : "bg-success"}`} />
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-3xl leading-none">{t("coach")}</h1>
+          <h1 className="truncate font-display text-2xl leading-none md:text-3xl">{t("coach")}</h1>
           <p className="truncate text-xs text-muted-foreground">{busy ? L("بيكتب...", "Typing...") : L("مدرب FC Mobile 27 الذكي", "Your FC Mobile 27 AI coach")}</p>
         </div>
+        <Button size="icon" variant="ghost" className="md:hidden" aria-label={L("المحادثات", "Chats")} onClick={onOpenHistory}><History /></Button>
         <CoachKeys />
-        <Button asChild variant="ghost" size="icon" title="Budget"><Link to="/budget-calculator" aria-label="Budget"><Coins /></Link></Button>
-        <Button asChild variant="ghost" size="icon" title={t("ovrCalc")}><Link to="/ovr-calculator" aria-label={t("ovrCalc")}><Calculator /></Link></Button>
+        <Button asChild variant="ghost" size="icon" title="Budget" className="hidden md:inline-flex"><Link to="/budget-calculator" aria-label="Budget"><Coins /></Link></Button>
+        <Button asChild variant="ghost" size="icon" title={t("ovrCalc")} className="hidden md:inline-flex"><Link to="/ovr-calculator" aria-label={t("ovrCalc")}><Calculator /></Link></Button>
       </header>
 
       <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto px-3 py-5 md:px-6">
@@ -351,7 +356,7 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
               <Avatar className="size-16" />
               <h2 className="mt-4 text-4xl">{L("إزاي أقدر أساعدك؟", "How can I help?")}</h2>
               <p className="mt-2 max-w-md text-sm text-muted-foreground">{t("coachIntro")}</p>
-              <div className="mt-6 grid w-full gap-2 sm:grid-cols-2">
+              <div className="mt-6 grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
                 {suggestions.map((s) => (
                   <button key={s.title} type="button" onClick={s.run}
                     className="group flex items-start gap-3 rounded-2xl border border-border/70 bg-background/40 p-3 text-start transition hover:border-primary/50 hover:bg-secondary/60">
