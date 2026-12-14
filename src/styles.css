@@ -175,3 +175,10 @@
 .coach-in { animation: coach-in 0.25s ease-out both; }
 @keyframes coach-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .coach-in, .coach-dot { animation: none; } }
+
+/* ---- App-like behavior: no sideways panning, no zoom gestures, no text-selection on controls ---- */
+html { width: 100%; overflow-x: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { width: 100%; max-width: 100vw; overflow-x: clip; overscroll-behavior-y: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+header, nav, button, [role="button"], a { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+img { -webkit-user-drag: none; }
+input, textarea { -webkit-user-select: text; user-select: text; }
