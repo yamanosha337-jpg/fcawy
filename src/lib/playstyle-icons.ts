@@ -3,10 +3,25 @@
  * and map the playstyle id (with or without its level suffix) to its path, e.g.
  *   PLAYSTYLE_AERIAL_DEFENSE: "/playstyles/aerial-defense.png"
  */
-export const LOCAL_PLAYSTYLE_ICONS: Record<string, string> = {};
+export const LOCAL_PLAYSTYLE_ICONS: Record<string, string> = {
+  PLAYSTYLE_AERIAL_DEFENSE: "/playstyles/precision-header.png",
+};
+
+/** In-game names that differ from the id the source API sends. Add more here as you confirm them. */
+export const PLAYSTYLE_NAMES: Record<string, string> = {
+  PLAYSTYLE_AERIAL_DEFENSE: "Precision Header",
+};
 
 const CDN = "https://cdn.fcmobileforum.com/icons/playstyles";
 const stripLevel = (id: string) => id.replace(/_[0-3]$/, "");
+
+/** Display name with + / ++ for levels 2 and 3. */
+export function playstyleName(id: string): string {
+  const base = stripLevel(id);
+  const name = PLAYSTYLE_NAMES[base] ?? base.replace(/^PLAYSTYLE_/, "").replace(/_/g, " ");
+  const level = /_([123])$/.exec(id)?.[1];
+  return name + (level === "2" ? "+" : level === "3" ? "++" : "");
+}
 
 /** Every URL worth trying for one playstyle icon, best guess first. */
 export function playstyleIconCandidates(id: string, apiIcon?: string | null): string[] {

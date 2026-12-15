@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { playstyleIconCandidates } from "./playstyle-icons";
+import { playstyleIconCandidates, playstyleName } from "./playstyle-icons";
 
 describe("playstyleIconCandidates", () => {
   const api = "https://cdn.fcmobileforum.com/icons/playstyles/playstyle_256_PLAYSTYLE_AERIAL_MASTER_1.png";
@@ -13,5 +13,15 @@ describe("playstyleIconCandidates", () => {
   });
   it("still returns guesses when the API gave no icon", () => {
     expect(playstyleIconCandidates("PLAYSTYLE_X_2").length).toBeGreaterThan(3);
+  });
+
+  it("puts a hand-added local icon first", () => {
+    expect(playstyleIconCandidates("PLAYSTYLE_AERIAL_DEFENSE_1", "https://cdn/x_1.png")[0]).toBe("/playstyles/precision-header.png");
+  });
+
+  it("uses the in-game name and level marks", () => {
+    expect(playstyleName("PLAYSTYLE_AERIAL_DEFENSE_1")).toBe("Precision Header");
+    expect(playstyleName("PLAYSTYLE_AERIAL_DEFENSE_2")).toBe("Precision Header+");
+    expect(playstyleName("PLAYSTYLE_STAND_TACKLE_MASTER_3")).toBe("STAND TACKLE MASTER++");
   });
 });
