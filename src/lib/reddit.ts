@@ -101,3 +101,22 @@ export function parseRedditAtom(xml: string): RedditPost[] {
   }
   return posts;
 }
+
+/**
+ * Runs in the visitor's browser. Reddit blocks many server addresses but accepts normal phone and home connections,
+ * so this is tried first; the server function is only the fallback.
+ */
+export async function fetchRedditDirect(sort: RedditSort): Promise<RedditResult | null> {
+  const query = `limit=30&raw_json=1${sort === "top" ? "&t=week" : ""}`;
+  for (const host of ["www.reddit.com", "old.reddit.com"]) {
+    try {
+      const res = await fetch(`https://${host}/r/FUTMobile/${sort}.json?${query}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(10_000) });
+      if (!res.ok) continue;
+      const posts = parseRedditListing(await res.json());
+      if (posts.length) return { posts, error: null, fetchedAt: new Date().toISOString(), sort };
+    } catch {
+      // Blocked or offline: try the next host, then fall back to the server.
+    }
+  }
+  return null;
+}
