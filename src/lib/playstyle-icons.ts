@@ -5,10 +5,32 @@
  */
 export const LOCAL_PLAYSTYLE_ICONS: Record<string, string> = {
   PLAYSTYLE_AERIAL_DEFENSE: "/playstyles/precision-header.png",
+  PLAYSTYLE_FINESSE_SHOT: "/playstyles/finesse-expert.png",
 };
 
-/** In-game names that differ from the id the source API sends. Add more here as you confirm them. */
+/** In-game names for the ids the source API sends (the ids are internal and often differ from the names players see). */
 export const PLAYSTYLE_NAMES: Record<string, string> = {
+  PLAYSTYLE_DEFLECTOR: "Deflector",
+  PLAYSTYLE_SUPER_RUSH: "Rush Out",
+  PLAYSTYLE_CLINICAL_FINISHER: "Clinical Finisher",
+  PLAYSTYLE_PENALTY_EXPERT: "Penalty Expert",
+  PLAYSTYLE_POWER_SHOT: "Power Shot",
+  PLAYSTYLE_FINESSE_SHOT: "Finesse Expert",
+  PLAYSTYLE_CHIP_MASTER: "Chip Shot",
+  PLAYSTYLE_DEAD_BALL: "Dead Ball",
+  PLAYSTYLE_TIKI_TAKA: "Tiki Taka",
+  PLAYSTYLE_BULLET_PASS: "Bullet Pass",
+  PLAYSTYLE_WHIPPED_CROSSER: "Whipped Cross",
+  PLAYSTYLE_INCISIVE_THROUGH: "Incisive Through Pass",
+  PLAYSTYLE_DRIVEN_LOB_THROUGH: "Driven Lob Through",
+  PLAYSTYLE_STAND_TACKLE_MASTER: "Anticipate",
+  PLAYSTYLE_HARD_TACKLE_MASTER: "Guardian",
+  PLAYSTYLE_SLIDE_TACKLE: "Slide Tackle",
+  PLAYSTYLE_SPEED_DRIBBLER: "Rapid",
+  PLAYSTYLE_TRICKSTER: "Trickster",
+  PLAYSTYLE_INTIMIDATOR: "Bruiser",
+  PLAYSTYLE_ACCELERATOR: "Accelerator",
+  PLAYSTYLE_RELENTLESS_STAMINA: "Relentless",
   PLAYSTYLE_AERIAL_DEFENSE: "Precision Header",
 };
 

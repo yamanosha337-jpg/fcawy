@@ -22,6 +22,8 @@ describe("playstyleIconCandidates", () => {
   it("uses the in-game name and level marks", () => {
     expect(playstyleName("PLAYSTYLE_AERIAL_DEFENSE_1")).toBe("Precision Header");
     expect(playstyleName("PLAYSTYLE_AERIAL_DEFENSE_2")).toBe("Precision Header+");
-    expect(playstyleName("PLAYSTYLE_STAND_TACKLE_MASTER_3")).toBe("STAND TACKLE MASTER++");
+    expect(playstyleName("PLAYSTYLE_STAND_TACKLE_MASTER_3")).toBe("Anticipate++");
+    expect(playstyleName("PLAYSTYLE_FINESSE_SHOT_1")).toBe("Finesse Expert");
+    expect(playstyleName("PLAYSTYLE_SOMETHING_NEW_1")).toBe("SOMETHING NEW");
   });
 });
