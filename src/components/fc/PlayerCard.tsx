@@ -19,7 +19,7 @@ export function PlayerCard({ player, ovr, onClick, selected, className }: { play
     >
       <div className="relative w-full">
         <PlayerArtwork player={player} ovr={ovr} />
-        {tradeState(player) === "untradable" && <UntradeableMark className="absolute end-0.5 top-0.5" />}
+        {tradeState(player) === "untradable" && <UntradeableMark className="absolute right-[3%] top-[3%]" />}
       </div>
       <p className="mt-1 w-full truncate font-display text-xl leading-tight">{player.playerName}</p>
       <p className="h-4 w-full truncate text-[10px] leading-4 text-muted-foreground">{programLabel(player.program)}</p>

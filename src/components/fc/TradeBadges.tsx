@@ -1,4 +1,3 @@
-import { Ban } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import type { Player } from "@/lib/fc-types";
@@ -20,14 +19,10 @@ export function ShardAmount({ value, compact, className }: { value: number; comp
   );
 }
 
-/** Small red-ringed mark placed on the corner of an untradeable player's card. */
+/** Small black-and-white mark placed on the corner of an untradeable player's card. */
 export function UntradeableMark({ className }: { className?: string }) {
   const { t } = useI18n();
-  return (
-    <span title={t("untradable")} aria-label={t("untradable")} className={cn("grid size-5 place-items-center rounded-full bg-background/90 text-destructive shadow ring-1 ring-destructive/60", className)}>
-      <Ban className="size-3.5" />
-    </span>
-  );
+  return <img src="/untradeable.png" alt={t("untradable")} title={t("untradable")} className={cn("size-4 rounded-full shadow-md", className)} />;
 }
 
 /** Full label used on the player sheet. */
@@ -36,6 +31,6 @@ export function TradeStatus({ player }: { player: Player }) {
   const state = tradeState(player);
   if (state === "unknown") return <>—</>;
   return state === "untradable"
-    ? <span className="inline-flex items-center gap-1.5 text-destructive"><Ban className="size-4 shrink-0" /> {t("untradable")}</span>
+    ? <span className="inline-flex items-center gap-1.5"><img src="/untradeable.png" alt="" className="size-4 shrink-0" /> {t("untradable")}</span>
     : <span className="text-primary">{t("tradable")}</span>;
 }

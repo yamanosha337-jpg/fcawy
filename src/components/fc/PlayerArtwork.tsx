@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Player } from "@/lib/fc-types";
 import { cn } from "@/lib/utils";
+import { playstyleIconCandidates } from "@/lib/playstyle-icons";
 
 export type PlaystyleEntry = { id: string; icon?: string };
 
@@ -32,26 +33,21 @@ export function playstyleEntries(player: Player): PlaystyleEntry[] {
 export const playstyleList = (player: Player): string[] => playstyleEntries(player).map((e) => e.id);
 
 const readable = (style: string) => style.replace(/^PLAYSTYLE_/, "").replace(/_/g, " ");
-const iconUrl = (name: string) => `https://cdn.fcmobileforum.com/icons/playstyles/playstyle_256_${name}.png`;
 
-/** Never hides a playstyle: tries the exact icon, then other level variants of the same style, then a text badge. */
+/** Never hides a playstyle: tries every known icon URL, then shows a neutral glyph (the name is in the tooltip and the chips). */
 function PlaystyleIcon({ style, icon }: { style: string; icon?: string | undefined }) {
   const [stage, setStage] = useState(0);
-  const base = style.replace(/_[0-3]$/, "");
-  const candidates = [...new Set([...(icon ? [icon] : []), ...[style, `${base}_0`, `${base}_1`, `${base}_2`, `${base}_3`, base].map(iconUrl)])];
+  const candidates = playstyleIconCandidates(style, icon);
   const label = readable(style);
-  const name = candidates[stage];
-  if (!name) {
+  const url = candidates[stage];
+  if (!url) {
     return (
-      <span title={label} className="grid aspect-square w-full place-items-center overflow-hidden rounded-[2px] bg-accent/25 text-[6px] font-bold leading-none text-accent">
-        {readable(base).slice(0, 2)}
+      <span title={label} className="grid aspect-square w-full place-items-center rounded-[2px] bg-accent/20 text-accent">
+        <svg viewBox="0 0 24 24" className="size-3/4" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z" /></svg>
       </span>
     );
   }
-  return (
-    <img key={name} src={name} alt={label} title={label} className="aspect-square w-full object-contain" loading="lazy"
-      onError={() => setStage((n) => n + 1)} />
-  );
+  return <img key={url} src={url} alt={label} title={label} className="aspect-square w-full object-contain" loading="lazy" onError={() => setStage((n) => n + 1)} />;
 }
 
 export function PlayerArtwork({ player, ovr, className }: { player: Player; ovr?: number | undefined; className?: string }) {
