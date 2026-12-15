@@ -52,9 +52,7 @@ function PlayersPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-5xl">{t("players")}</h1>
-        {compare.length > 0 && (
-          <Button asChild className="ms-auto"><Link to="/compare">{t("compare")} ({compare.length})</Link></Button>
-        )}
+        <Button asChild variant={compare.length > 0 ? "default" : "secondary"} className="ms-auto"><Link to="/compare">{t("compare")}{compare.length > 0 ? ` (${compare.length})` : ""}</Link></Button>
       </div>
       <div className="relative">
         <Search className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />

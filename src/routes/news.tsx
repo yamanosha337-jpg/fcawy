@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { listShorts } from "@/lib/fc.functions";
+import { RedditFeed } from "@/components/fc/RedditFeed";
 import { ExternalLink, Play } from "lucide-react";
 
 export const Route = createFileRoute("/news")({
@@ -38,7 +39,9 @@ function NewsPage() {
         <TabsList>
           <TabsTrigger value="shorts">{t("shorts")}</TabsTrigger>
           <TabsTrigger value="fb">{t("facebook")}</TabsTrigger>
+          <TabsTrigger value="reddit">{t("reddit")}</TabsTrigger>
         </TabsList>
+        <TabsContent value="reddit" className="mt-4"><RedditFeed /></TabsContent>
         <TabsContent value="shorts" className="mt-4">
           {shorts.isError && <p className="text-destructive">{t("error")}</p>}
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
