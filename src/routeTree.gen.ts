@@ -15,6 +15,7 @@ import { Route as CoachRouteImport } from './routes/coach'
 import { Route as CodesRouteImport } from './routes/codes'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as LeaksRouteImport } from './routes/leaks'
+import { Route as RedditRouteImport } from './routes/reddit'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as OvrCalculatorRouteImport } from './routes/ovr-calculator'
 import { Route as PlayersRouteImport } from './routes/players'
@@ -50,6 +51,11 @@ const CompareRoute = CompareRouteImport.update({
 const LeaksRoute = LeaksRouteImport.update({
   id: '/leaks',
   path: '/leaks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RedditRoute = RedditRouteImport.update({
+  id: '/reddit',
+  path: '/reddit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NewsRoute = NewsRouteImport.update({
@@ -90,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/codes': typeof CodesRoute
   '/compare': typeof CompareRoute
   '/leaks': typeof LeaksRoute
+  '/reddit': typeof RedditRoute
   '/news': typeof NewsRoute
   '/ovr-calculator': typeof OvrCalculatorRoute
   '/players': typeof PlayersRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/codes': typeof CodesRoute
   '/compare': typeof CompareRoute
   '/leaks': typeof LeaksRoute
+  '/reddit': typeof RedditRoute
   '/news': typeof NewsRoute
   '/ovr-calculator': typeof OvrCalculatorRoute
   '/players': typeof PlayersRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/codes': typeof CodesRoute
   '/compare': typeof CompareRoute
   '/leaks': typeof LeaksRoute
+  '/reddit': typeof RedditRoute
   '/news': typeof NewsRoute
   '/ovr-calculator': typeof OvrCalculatorRoute
   '/players': typeof PlayersRoute
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
     | '/codes'
     | '/compare'
     | '/leaks'
+    | '/reddit'
     | '/news'
     | '/ovr-calculator'
     | '/players'
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
     | '/codes'
     | '/compare'
     | '/leaks'
+    | '/reddit'
     | '/news'
     | '/ovr-calculator'
     | '/players'
@@ -161,6 +172,7 @@ export interface FileRouteTypes {
     | '/codes'
     | '/compare'
     | '/leaks'
+    | '/reddit'
     | '/news'
     | '/ovr-calculator'
     | '/players'
@@ -176,6 +188,7 @@ export interface RootRouteChildren {
   CodesRoute: typeof CodesRoute
   CompareRoute: typeof CompareRoute
   LeaksRoute: typeof LeaksRoute
+  RedditRoute: typeof RedditRoute
   NewsRoute: typeof NewsRoute
   OvrCalculatorRoute: typeof OvrCalculatorRoute
   PlayersRoute: typeof PlayersRoute
@@ -224,6 +237,13 @@ declare module '@tanstack/react-router' {
       path: '/leaks'
       fullPath: '/leaks'
       preLoaderRoute: typeof LeaksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reddit': {
+      id: '/reddit'
+      path: '/reddit'
+      fullPath: '/reddit'
+      preLoaderRoute: typeof RedditRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/news': {
@@ -290,6 +310,7 @@ const rootRouteChildren: RootRouteChildren = {
   CodesRoute: CodesRoute,
   CompareRoute: CompareRoute,
   LeaksRoute: LeaksRoute,
+  RedditRoute: RedditRoute,
   NewsRoute: NewsRoute,
   OvrCalculatorRoute: OvrCalculatorRoute,
   PlayersRoute: PlayersRoute,
