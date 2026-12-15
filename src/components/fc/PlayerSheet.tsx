@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { ShardAmount, TradeStatus } from "./TradeBadges";
 import { useState, useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -62,8 +64,9 @@ export function PlayerSheet({ player, onClose }: { player: Player | null; onClos
               <Info k="Club" v={player.club} /><Info k="Nation" v={player.nation} />
               <Info k="Skill / WF" v={`${player.skillMove ?? "-"}★ / ${player.weakFoot ?? "-"}★`} />
               <Info k="Foot" v={player.strongFoot} />
-              <Info k={t("starSigning")} v={player.starSigningBuyPrice ? `${player.starSigningBuyPrice.toLocaleString()} ${t("shards")}` : "—"} />
-              <Info k="Market" v={player.tradable ? t("tradable") : t("untradable")} />
+              <Info k={t("starSigning")} v={player.starSigningBuyPrice ? <ShardAmount value={player.starSigningBuyPrice} /> : "—"} />
+              <Info k={lang === "ar" ? "سعر بيع الشاردز" : "Shard sell value"} v={player.starSigningSellPrice ? <ShardAmount value={player.starSigningSellPrice} /> : "—"} />
+              <Info k="Market" v={<TradeStatus player={player} />} />
             </div>
             <div className="space-y-4 rounded-2xl border border-border bg-card p-4">
               <div className="flex items-center justify-between">
@@ -90,11 +93,11 @@ export function PlayerSheet({ player, onClose }: { player: Player | null; onClos
   );
 }
 
-function Info({ k, v }: { k: string; v?: string | number | null | undefined }) {
+function Info({ k, v }: { k: string; v?: ReactNode }) {
   return (
     <div className="rounded-lg bg-muted px-3 py-2">
       <div className="text-[10px] uppercase text-muted-foreground">{k}</div>
-      <div className="truncate font-semibold">{v ?? "—"}</div>
+      <div className="break-words font-semibold">{v ?? "—"}</div>
     </div>
   );
 }

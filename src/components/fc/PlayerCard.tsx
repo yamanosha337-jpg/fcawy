@@ -3,6 +3,7 @@ import { programLabel } from "@/lib/fc-types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { PlayerArtwork } from "./PlayerArtwork";
+import { ShardAmount, UntradeableMark, tradeState } from "./TradeBadges";
 
 export function PlayerCard({ player, ovr, onClick, selected, className }: { player: Player; ovr?: number; onClick?: () => void; selected?: boolean; className?: string }) {
   return (
@@ -16,9 +17,15 @@ export function PlayerCard({ player, ovr, onClick, selected, className }: { play
         className,
       )}
     >
-      <PlayerArtwork player={player} ovr={ovr} />
+      <div className="relative w-full">
+        <PlayerArtwork player={player} ovr={ovr} />
+        {tradeState(player) === "untradable" && <UntradeableMark className="absolute end-0.5 top-0.5" />}
+      </div>
       <p className="mt-1 w-full truncate font-display text-xl leading-tight">{player.playerName}</p>
       <p className="h-4 w-full truncate text-[10px] leading-4 text-muted-foreground">{programLabel(player.program)}</p>
+      <div className="flex h-5 items-center justify-center text-[11px] text-accent">
+        {tradeState(player) === "untradable" && player.starSigningBuyPrice ? <ShardAmount value={player.starSigningBuyPrice} compact /> : null}
+      </div>
     </Button>
   );
 }
