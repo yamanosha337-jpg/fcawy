@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Player } from "@/lib/fc-types";
 import { cn } from "@/lib/utils";
-import { playstyleIconCandidates } from "@/lib/playstyle-icons";
+import { playstyleIconCandidates, playstyleName } from "@/lib/playstyle-icons";
 
 export type PlaystyleEntry = { id: string; icon?: string };
 
@@ -32,18 +32,17 @@ export function playstyleEntries(player: Player): PlaystyleEntry[] {
 
 export const playstyleList = (player: Player): string[] => playstyleEntries(player).map((e) => e.id);
 
-const readable = (style: string) => style.replace(/^PLAYSTYLE_/, "").replace(/_/g, " ");
 
 /** Never hides a playstyle: tries every known icon URL, then shows a neutral glyph (the name is in the tooltip and the chips). */
 function PlaystyleIcon({ style, icon }: { style: string; icon?: string | undefined }) {
   const [stage, setStage] = useState(0);
   const candidates = playstyleIconCandidates(style, icon);
-  const label = readable(style);
+  const label = playstyleName(style);
   const url = candidates[stage];
   if (!url) {
     return (
-      <span title={label} className="grid aspect-square w-full place-items-center rounded-[2px] bg-accent/20 text-accent">
-        <svg viewBox="0 0 24 24" className="size-3/4" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z" /></svg>
+      <span title={label} className="grid aspect-square w-full place-items-center">
+        <span className="size-[55%] rotate-45 rounded-[2px] border border-muted-foreground/60" />
       </span>
     );
   }
@@ -76,8 +75,8 @@ export function PlayerPlaystyles({ player }: { player: Player }) {
   return (
     <ul aria-label="PlayStyles" className="flex flex-wrap justify-center gap-1">
       {styles.map((style) => (
-        <li key={style} className="max-w-full rounded border border-accent/40 bg-accent/10 px-1.5 py-1 text-[10px] font-semibold text-accent">
-          {style.replace(/^PLAYSTYLE_/, "").replace(/_([123])$/, (_, level: string) => level === "1" ? "" : level === "2" ? "+" : "++").replace(/_/g, " ")}
+        <li key={style} className="max-w-full rounded border border-accent/40 bg-accent/10 px-1.5 py-1 text-[10px] font-semibold uppercase text-accent">
+          {playstyleName(style)}
         </li>
       ))}
     </ul>
