@@ -23,6 +23,8 @@ export interface Player {
   attributes?: Record<string, number>;
   playstyles?: string[];
   starSigningBuyPrice?: number | null;
+  starSigningSellPrice?: number | null;
+  playstyleIcons?: string[] | null;
   tradable?: number;
   playerImage?: string;
   cardArtBackgroundUrl?: string;
