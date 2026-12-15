@@ -10,6 +10,7 @@ const dict = {
   codes: { ar: "الأكواد", en: "Codes" },
   coach: { ar: "الكوتش", en: "Coach" },
   leaks: { ar: "تسريبات", en: "Leaks" },
+  reddit: { ar: "ريديت", en: "Reddit" },
   news: { ar: "الأخبار", en: "News" },
   ovrCalc: { ar: "حاسبة OVR", en: "OVR Calculator" },
   search: { ar: "ابحث عن لاعب...", en: "Search a player..." },
