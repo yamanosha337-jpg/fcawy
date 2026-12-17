@@ -140,6 +140,7 @@ function toolLabel(part: ToolPart, L: Tr) {
   if (name === "searchPlayers") return L(`بدوّر على ${s(i["name"]) || "لاعب"}`, `Looking up ${s(i["name"]) || "a player"}`);
   if (name === "findPlayers") return L(`بقارن أحسن كروت ${s(i["position"])}`.trim(), `Comparing best ${s(i["position"])} cards`.trim());
   if (name === "searchGuides") return L(`بقرا الجايدات: ${s(i["query"])}`.trim(), `Reading guides: ${s(i["query"])}`.trim());
+  if (name === "readTacticsGuide") return L("بقرا جايد التكتيكات", "Reading tactics guides");
   if (name === "compareCards") return L("بحسب الأوفر عند نفس الرانك", "Comparing OVR at the same rank");
   return L("بجمع المصادر", "Checking sources");
 }
@@ -275,6 +276,47 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
     return () => window.clearInterval(timer);
   }, [busy]);
   const lastMessage = messages.at(-1);
+
+  // Phones suspend a page that is in the background and its open request dies silently.
+  // Keep fresh references so the listeners below never call a stale stop/regenerate.
+  const actions = useRef({ stop, regenerate, clearError });
+  actions.current = { stop, regenerate, clearError };
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+  const [stalled, setStalled] = useState(false);
+  const stalledRef = useRef(false);
+  stalledRef.current = stalled;
+  const restart = useCallback(async () => {
+    stick.current = true;
+    setStalled(false);
+    await actions.current.stop();
+    actions.current.clearError();
+    void actions.current.regenerate();
+  }, []);
+  const hiddenAt = useRef<number | null>(null);
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") { hiddenAt.current = Date.now(); return; }
+      const away = hiddenAt.current ? Date.now() - hiddenAt.current : 0;
+      hiddenAt.current = null;
+      if ((busyRef.current || stalledRef.current) && away > 2000) void restart();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [restart]);
+  // A reply that never starts or never ends: stop waiting and offer a retry.
+  useEffect(() => {
+    if (busy && elapsed >= 90) { void actions.current.stop(); setStalled(true); }
+  }, [busy, elapsed]);
+  // The app was closed while a question was unanswered: ask it again when the chat reopens.
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current) return;
+    resumed.current = true;
+    const saved = getThread(threadId);
+    if (messages.at(-1)?.role === "user" && status === "ready" && !error && saved && Date.now() - saved.updatedAt < 15 * 60_000) void restart();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const thinking = busy && (status === "submitted" || lastMessage?.role !== "assistant"
     || !lastMessage.parts.some((part) => part.type === "text" && part.text.trim()));
 
@@ -306,6 +348,7 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
 
   const send = (text: string, withFiles: Img[] = []) => {
     stick.current = true;
+    setStalled(false);
     sendMessage(withFiles.length ? { text, files: withFiles } : { text });
   };
   const submit = (e?: React.FormEvent) => {
@@ -316,7 +359,7 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
     setFiles([]);
     if (fileRef.current) fileRef.current.value = "";
   };
-  const retry = () => { clearError(); stick.current = true; void regenerate(); };
+  const retry = () => { setStalled(false); clearError(); stick.current = true; void regenerate(); };
 
   const suggestions = [
     { icon: ImagePlus, title: L("حلل تشكيلتي", "Analyze my squad"), hint: L("ارفع صورة التشكيلة", "Upload a screenshot"), run: () => fileRef.current?.click() },
@@ -377,6 +420,15 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
                   <p className="flex items-center gap-2">{t("coachThinking")} <span className="inline-flex gap-0.5"><i className="coach-dot" /><i className="coach-dot [animation-delay:.2s]" /><i className="coach-dot [animation-delay:.4s]" /></span></p>
                   {elapsed >= 10 && <p className="mt-0.5 text-xs text-muted-foreground">{t("coachSlow")} {lang === "ar" ? `(${elapsed} ثانية)` : `(${elapsed}s)`}</p>}
                 </div>
+              </div>
+            </div>
+          )}
+          {stalled && !busy && !error && (
+            <div role="alert" className="coach-in flex items-start gap-3 rounded-2xl border border-accent/40 bg-accent/10 p-3 text-sm">
+              <TriangleAlert className="mt-0.5 size-5 shrink-0 text-accent" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <p>{L("الرد اتأخر أكتر من اللازم فوقفته. اضغط وجرّب تاني.", "The reply took too long and was stopped. Tap to try again.")}</p>
+                <Button type="button" size="sm" variant="outline" onClick={retry}><RotateCcw /> {L("إعادة الرد", "Retry reply")}</Button>
               </div>
             </div>
           )}
