@@ -1,5 +1,7 @@
 import { GK_LABELS, STAT_LABELS, programLabel, type Player } from "./fc-types";
+import { faceStats } from "./face-stats";
 import { coachSourceSignal } from "./coach-request";
+import { MAX_RANK } from "./ovr";
 
 const BASE = "https://fcmobileforum.com";
 
@@ -9,13 +11,15 @@ export function describeCoachPlayer(p: Player) {
     name: p.playerName,
     fullName: p.fullName ?? p.playerName,
     baseOvr: p.ovr,
+    // Each rank-up adds +1 OVR (max rank 5): this is the card's OVR once fully ranked up, for like-for-like comparisons.
+    ovrAtMaxRank: p.ovr + MAX_RANK,
     position: p.position,
     alternativePositions: p.altPositions ?? [],
     program: programLabel(p.program),
     club: p.club ?? null,
     nation: p.nation ?? null,
     stats: Object.fromEntries((p.position === "GK" ? GK_LABELS : STAT_LABELS).map((label, index) =>
-      [label, [p.stats1, p.stats2, p.stats3, p.stats4, p.stats5, p.stats6][index] ?? null])),
+      [label, faceStats(p)[index] ?? null])),
     attributes: p.attributes ?? {},
     playstyles: p.playstyles ?? [],
     skillMoves: p.skillMove ?? null,
