@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ShardAmount, TradeStatus } from "./TradeBadges";
+import { faceStats } from "@/lib/face-stats";
 import { useState, useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -16,9 +17,7 @@ import { ArrowLeftRight, Zap } from "lucide-react";
 import { PlayerArtwork, PlayerPlaystyles } from "./PlayerArtwork";
 import { AskCoachButton } from "./AskCoachButton";
 
-export function faceStats(p: Player) {
-  return [p.stats1, p.stats2, p.stats3, p.stats4, p.stats5, p.stats6];
-}
+export { faceStats };
 
 export function PlayerSheet({ player, onClose }: { player: Player | null; onClose: () => void }) {
   const { t, lang } = useI18n();
@@ -58,7 +57,9 @@ export function PlayerSheet({ player, onClose }: { player: Player | null; onClos
             </div>
             <div className="space-y-3">
               <h3 className="text-xl">{rank === MAX_RANK && training === MAX_TRAINING ? (lang === "ar" ? "الطاقات بعد الماكس (تقديرية)" : "Maxed stats (estimated)") : (lang === "ar" ? "الطاقات الحالية" : "Current stats")}</h3>
-              <StatBars stats={up.stats} position={player.position} compareTo={rank || training ? base : undefined} />
+              {base.some(Boolean)
+                ? <StatBars stats={up.stats} position={player.position} compareTo={rank || training ? base : undefined} />
+                : <p className="rounded-xl border border-dashed border-border p-3 text-sm text-muted-foreground">{lang === "ar" ? "المصدر مبعتش طاقات للاعب ده." : "The source did not send stats for this player."}</p>}
             </div>
             <div className="grid grid-cols-2 gap-2 text-sm">
               <Info k="Club" v={player.club} /><Info k="Nation" v={player.nation} />
