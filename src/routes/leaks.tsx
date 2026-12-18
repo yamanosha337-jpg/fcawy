@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -16,7 +16,8 @@ const leaksQuery = queryOptions({
 });
 
 export const Route = createFileRoute("/leaks")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(leaksQuery),
+  // Start loading but do not wait: the page opens at once and shows placeholders until the feed arrives.
+  loader: ({ context }) => { void context.queryClient.prefetchQuery(leaksQuery); },
   head: () => ({ meta: [
     { title: "أحدث تسريبات MadridistaaFC | FC Hub 27" },
     { name: "description", content: "أحدث بوستات MadridistaaFC على X تلقائيًا: تسريبات FC Mobile بالنصوص والصور ومعاينات الفيديو." },
@@ -64,7 +65,7 @@ function PostCard({ post, ar }: { post: LeakPost; ar: boolean }) {
 function LeaksPage() {
   const { t, lang } = useI18n();
   const ar = lang === "ar";
-  const { data } = useSuspenseQuery(leaksQuery);
+  const { data, isLoading } = useQuery(leaksQuery);
   const queryClient = useQueryClient();
   const refreshLeaks = useServerFn(listLeaks);
   const [refreshing, setRefreshing] = useState(false);
@@ -102,13 +103,14 @@ function LeaksPage() {
           <span className="text-xs text-muted-foreground">{ar ? "تحديث تلقائي كل 15 دقيقة" : "Auto-refresh every 15 minutes"}</span>
         </div>
 
-        {data.error && <p role="status" className="rounded-xl border border-border bg-muted p-3 text-sm text-muted-foreground">{ar ? "المصدر مش متاح دلوقتي. جرّب تحديث بعد شوية." : "The source is unavailable right now. Try refreshing shortly."}</p>}
-        {data.posts.length === 0 ? (
+        {isLoading && [...Array(3)].map((_, i) => <div key={i} className="h-48 animate-pulse rounded-3xl bg-muted" />)}
+        {data?.error && <p role="status" className="rounded-xl border border-border bg-muted p-3 text-sm text-muted-foreground">{ar ? "المصدر مش متاح دلوقتي. جرّب تحديث بعد شوية." : "The source is unavailable right now. Try refreshing shortly."}</p>}
+        {!isLoading && (data?.posts.length ?? 0) === 0 ? (
           <div className="rounded-3xl border border-dashed border-border py-12 text-center">
             <p className="text-muted-foreground">{ar ? "مفيش بوستات متاحة دلوقتي." : "No posts are available right now."}</p>
             <Button variant="outline" className="mt-4" disabled={refreshing} onClick={() => void refresh()}><RefreshCw /> {ar ? "حاول تاني" : "Try again"}</Button>
           </div>
-        ) : data.posts.map((post) => <PostCard key={post.id} post={post} ar={ar} />)}
+        ) : data?.posts.map((post) => <PostCard key={post.id} post={post} ar={ar} />)}
       </section>
     </div>
   );
