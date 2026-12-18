@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -28,8 +28,13 @@ const FB_PAGES = [
 ];
 
 function NewsPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [tab, setTab] = useState("shorts");
+  const [fbIndex, setFbIndex] = useState(0);
+  // The Facebook plugin needs its height up front, so fit it to the screen.
+  const [fbHeight, setFbHeight] = useState(700);
+  useEffect(() => { setFbHeight(Math.min(780, Math.max(480, Math.round(window.innerHeight * 0.72)))); }, []);
+  const fbPage = FB_PAGES[fbIndex] ?? FB_PAGES[0]!;
   const shorts = useQuery({ queryKey: ["shorts"], queryFn: () => listShorts(), staleTime: 15 * 60_000 });
 
   return (
@@ -62,23 +67,26 @@ function NewsPage() {
           </div>
         </TabsContent>
         <TabsContent value="fb" className="mt-4 space-y-4">
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {FB_PAGES.map((p) => (
-              <div key={p.href} className="overflow-hidden rounded-2xl border border-border bg-card">
-                <div className="flex items-center justify-between p-3">
-                  <b>{p.name}</b>
-                  <a href={p.href} target="_blank" rel="noopener noreferrer" className="text-primary"><ExternalLink className="size-4" /></a>
-                </div>
-                <iframe
-                  title={p.name}
-                  src={`https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(p.href)}&tabs=timeline&width=500&height=800&small_header=true&adapt_container_width=true&hide_cover=false`}
-                  className="h-[800px] w-full border-0 bg-foreground"
-                  loading="lazy"
-                  allow="encrypted-media; clipboard-write; picture-in-picture; web-share"
-                />
-              </div>
+          <div className="flex items-center gap-2 overflow-x-auto pb-1" role="tablist">
+            {FB_PAGES.map((p, i) => (
+              <Button key={p.href} role="tab" aria-selected={i === fbIndex} size="sm" variant={i === fbIndex ? "default" : "secondary"} className="shrink-0" onClick={() => setFbIndex(i)}>{p.name}</Button>
             ))}
+            <Button asChild variant="outline" size="sm" className="ms-auto shrink-0">
+              <a href={fbPage.href} target="_blank" rel="noopener noreferrer"><ExternalLink /> {lang === "ar" ? "افتح على فيسبوك" : "Open on Facebook"}</a>
+            </Button>
           </div>
+          <div className="mx-auto w-full max-w-[500px] overflow-hidden rounded-2xl border border-border bg-white">
+            <iframe
+              key={`${fbPage.href}-${fbHeight}`}
+              title={fbPage.name}
+              src={`https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(fbPage.href)}&tabs=timeline&width=500&height=${fbHeight}&small_header=true&adapt_container_width=true&hide_cover=true`}
+              style={{ height: fbHeight }}
+              className="block w-full border-0"
+              loading="lazy"
+              allow="encrypted-media; clipboard-write; picture-in-picture; web-share"
+            />
+          </div>
+          <p className="text-center text-xs text-muted-foreground">{lang === "ar" ? "لو الصفحة مش ظاهرة، فيسبوك أو مانع الإعلانات عندك بيحجبها. افتحها من الزرار فوق." : "If the page does not show, Facebook or your ad blocker is blocking it. Use the button above."}</p>
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4">
             <p className="flex-1 text-sm text-muted-foreground">{t("groupNote")}</p>
             <Button asChild variant="outline"><a href="https://www.facebook.com/groups/2624821117667745" target="_blank" rel="noopener noreferrer"><ExternalLink /> {t("openGroup")}</a></Button>
