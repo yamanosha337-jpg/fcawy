@@ -182,3 +182,11 @@ body { width: 100%; max-width: 100vw; overflow-x: clip; overscroll-behavior-y: n
 header, nav, button, [role="button"], a { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 img { -webkit-user-drag: none; }
 input, textarea { -webkit-user-select: text; user-select: text; }
+
+/* ---- Player analysis: animated rings, pops and glow ---- */
+.fc-ring { transition: stroke-dashoffset 1.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.fc-pop { animation: fc-pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes fc-pop { from { opacity: 0; transform: translateY(10px) scale(0.92); } to { opacity: 1; transform: none; } }
+.fc-glow { animation: fc-glow 2.6s ease-in-out infinite; }
+@keyframes fc-glow { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 40%, transparent); } 50% { box-shadow: 0 0 18px 1px color-mix(in oklab, var(--primary) 35%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .fc-pop, .fc-glow { animation: none; } .fc-ring { transition: none; } }
