@@ -34,7 +34,7 @@ const dict = {
   reset: { ar: "إعادة", en: "Reset" },
   rank: { ar: "الرانك", en: "Rank" },
   training: { ar: "مستوى التدريب", en: "Training level" },
-  approx: { ar: "القيم تقريبية", en: "Values are approximate" },
+  approx: { ar: "الأرقام بعد الرانك والتدريب بمعادلة بسيطة (+2 لكل رانك، +1 لكل مستوى تدريب)، مش أرقام اللعبة بالظبط.", en: "Rank and training values use a simple formula (+2 per rank, +1 per training level), not the exact in-game numbers." },
   pickTwo: { ar: "اختار لاعبين من صفحة اللاعبين واضغط قارن", en: "Pick players from the Players tab and tap Compare" },
   clear: { ar: "مسح", en: "Clear" },
   shards: { ar: "شاردز", en: "Shards" },
