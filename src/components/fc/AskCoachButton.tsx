@@ -7,16 +7,16 @@ import { loadThreads, newThreadId, setCoachDraft, type CoachThread } from "@/lib
 import type { Player } from "@/lib/fc-types";
 import { programLabel } from "@/lib/fc-types";
 
-export function AskCoachButton({ player }: { player: Player }) {
+export function AskCoachButton({ player, draft, label }: { player: Player; draft?: string; label?: string }) {
   const navigate = useNavigate();
   const [threads, setThreads] = useState<CoachThread[]>([]);
   const go = (threadId: string) => {
-    setCoachDraft(`إيه رأيك في ${player.playerName} ${player.ovr} ${player.position} (${programLabel(player.program)})؟ `);
+    setCoachDraft(draft ?? `إيه رأيك في ${player.playerName} ${player.ovr} ${player.position} (${programLabel(player.program)})؟ `);
     void navigate({ to: "/coach/$threadId", params: { threadId } });
   };
   return (
     <DropdownMenu onOpenChange={(o) => o && setThreads(loadThreads())}>
-      <DropdownMenuTrigger asChild><Button variant="outline"><Bot /> اسأل الكوتش</Button></DropdownMenuTrigger>
+      <DropdownMenuTrigger asChild><Button variant="outline"><Bot /> {label ?? "اسأل الكوتش"}</Button></DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         <DropdownMenuItem onSelect={() => go(newThreadId())}><MessageSquarePlus /> New chat</DropdownMenuItem>
         <DropdownMenuSub>
