@@ -22,6 +22,8 @@ export interface Player {
   stats6: number;
   attributes?: Record<string, number>;
   gkStats?: Record<string, number | null> | null;
+  workRateAtt?: number | null;
+  workRateDef?: number | null;
   playstyles?: string[];
   starSigningBuyPrice?: number | null;
   starSigningSellPrice?: number | null;
