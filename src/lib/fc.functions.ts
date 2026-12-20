@@ -32,6 +32,41 @@ export const listPlayers = createServerFn({ method: "GET" })
     return { players: r.players, total: r.total };
   });
 
+export interface PlayerDetail {
+  traitNames: string[];
+  playstyleNames: string[];
+  skillMoveName: string | null;
+  celebrationName: string | null;
+}
+const detailCache = new Map<number, { at: number; value: PlayerDetail | null }>();
+
+/** Names the card list leaves out (PlayStyle and trait names as shown in the game). Returns null when the source has nothing. */
+export const getPlayerDetail = createServerFn({ method: "GET" })
+  .inputValidator((d: { id: number }) => ({ id: Math.floor(Number(d.id)) }))
+  .handler(async ({ data }): Promise<PlayerDetail | null> => {
+    if (!Number.isFinite(data.id) || data.id <= 0) return null;
+    const hit = detailCache.get(data.id);
+    if (hit && Date.now() - hit.at < 60 * 60_000) return hit.value;
+    let value: PlayerDetail | null = null;
+    try {
+      const r = await getJson<{ player?: Player }>(`${BASE}/api/v1/players/${data.id}`);
+      const p = r.player;
+      if (p) {
+        const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+        value = {
+          traitNames: strings(p.traitNames),
+          playstyleNames: strings(p.playstyleNames),
+          skillMoveName: typeof p.skillMoveName === "string" ? p.skillMoveName : null,
+          celebrationName: typeof p.celebrationName === "string" ? p.celebrationName : null,
+        };
+      }
+    } catch {
+      value = null;
+    }
+    if (value) detailCache.set(data.id, { at: Date.now(), value });
+    return value;
+  });
+
 export const listStarSignings = createServerFn({ method: "GET" }).handler(async () => {
   const r = await getJson<{ results: { id: number; player_name: string; player_card: string; ovr: number; position: string; shard_value: number; event: string; createdAt: string }[] }>(
     `${BASE}/api/v1/shardiq/cards?limit=24&offset=0`,
