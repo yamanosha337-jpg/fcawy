@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adviseBranches, branchSlots, levelOf, overallBranches, rateModes } from "./mode-rating";
+import { adviseBranches, branchBonuses, branchSlots, levelOf, overallBranches, rateModes } from "./mode-rating";
 import type { Player } from "./fc-types";
 
 const striker = { position: "ST", ovr: 124, weakFoot: 3, skillMove: 3, workRateAtt: 2, workRateDef: 0, playstyles: ["PLAYSTYLE_CLINICAL_FINISHER_2"],
@@ -43,5 +43,20 @@ describe("skill branches", () => {
   });
   it("is not offered for goalkeepers", () => {
     expect(adviseBranches({ ...centreBack, position: "GK" } as Player, 5)).toBeNull();
+  });
+});
+
+describe("skill branch bonuses", () => {
+  it("adds 20 to the four attributes of each chosen branch", () => {
+    expect(branchBonuses(["passing"])).toEqual({ crossing: 20, longPassing: 20, shortPassing: 20, vision: 20 });
+    expect(Object.keys(branchBonuses(["passing", "physical"]))).toHaveLength(8);
+    expect(branchBonuses([])).toEqual({});
+  });
+  it("raises the mode scores when a useful branch is chosen and leaves them alone for none", () => {
+    const before = rateModes(striker)!;
+    const withBranch = rateModes(striker, branchBonuses(["dribbling"]))!;
+    const without = rateModes(striker, branchBonuses([]))!;
+    expect(without.map((r) => r.score)).toEqual(before.map((r) => r.score));
+    withBranch.forEach((r, i) => expect(r.score).toBeGreaterThan(before[i]!.score));
   });
 });

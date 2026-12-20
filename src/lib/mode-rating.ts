@@ -127,12 +127,12 @@ function bonus(p: Player, group: Group, mode: Mode): number {
 }
 
 /** Estimated 0-10 scores for Vs Attack, Head to Head and Manager Mode. A model built from the card's attributes, not an official number. */
-export function rateModes(p: Player): ModeRating[] | null {
+export function rateModes(p: Player, add: Record<string, number> = {}): ModeRating[] | null {
   const group = groupOf(p.position);
   if (!group) return null;
   const out: ModeRating[] = [];
   for (const mode of MODES) {
-    const { avg, parts, known } = weightedAverage(p, group, mode);
+    const { avg, parts, known } = weightedAverage(p, group, mode, add);
     if (!known) return null;
     const score = round1(clamp(scale(avg, p.ovr) + bonus(p, group, mode), 0, 10));
     const ranked = parts.map((x) => ({ stat: x.stat, value: x.value, delta: (x.value - avg) * x.weight })).sort((a, b) => b.delta - a.delta);
@@ -168,6 +168,13 @@ export function adviseBranches(p: Player, rank: number): BranchAdvice[] | null {
     advice.push({ mode, picks, gains });
   }
   return advice;
+}
+
+/** Attribute bonuses for a set of chosen branches (each branch adds BRANCH_BONUS to its four attributes). */
+export function branchBonuses(picks: BranchKey[]): Record<string, number> {
+  const add: Record<string, number> = {};
+  for (const key of picks) for (const stat of BRANCH_STATS[key]) add[stat] = (add[stat] ?? 0) + BRANCH_BONUS;
+  return add;
 }
 
 /** One combined recommendation across the three modes. */
