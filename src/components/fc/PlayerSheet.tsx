@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { ShardAmount, TradeStatus } from "./TradeBadges";
 import { faceStats } from "@/lib/face-stats";
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getPlayerDetail } from "@/lib/fc.functions";
 import { Link } from "@tanstack/react-router";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -26,6 +28,12 @@ export function PlayerSheet({ player, onClose }: { player: Player | null; onClos
   const [rank, setRank] = useState(0);
   const [training, setTraining] = useState(0);
   useEffect(() => { setRank(0); setTraining(0); }, [player?.id]);
+  const { data: detail } = useQuery({
+    queryKey: ["player-detail", player?.id],
+    queryFn: () => getPlayerDetail({ data: { id: player?.id ?? 0 } }),
+    enabled: !!player,
+    staleTime: 30 * 60_000,
+  });
   if (!player) return null;
   const base = faceStats(player);
   const up = upgradePlayer(player.ovr, base, rank, training);
@@ -44,7 +52,12 @@ export function PlayerSheet({ player, onClose }: { player: Player | null; onClos
               <Badge variant="secondary">{programLabel(player.program)}</Badge>
               {player.altPositions?.map((a) => <Badge key={a} variant="outline">{a}</Badge>)}
             </div>
-            <div className="mt-3"><PlayerPlaystyles player={player} /></div>
+            <div className="mt-3"><PlayerPlaystyles player={player} names={detail?.playstyleNames} /></div>
+            {detail && detail.traitNames.length > 0 && (
+              <ul aria-label="Traits" className="mt-2 flex flex-wrap justify-center gap-1">
+                {detail.traitNames.map((n) => <li key={n} className="rounded border border-border bg-muted px-1.5 py-1 text-[10px] font-semibold">{n}</li>)}
+              </ul>
+            )}
           </div>
           <div className="space-y-5">
             <div className="flex flex-wrap gap-2">
@@ -65,7 +78,7 @@ export function PlayerSheet({ player, onClose }: { player: Player | null; onClos
             <PlayerAnalysis key={player.id} player={player} />
             <div className="grid grid-cols-2 gap-2 text-sm">
               <Info k="Club" v={player.club} /><Info k="Nation" v={player.nation} />
-              <Info k="Skill / WF" v={`${player.skillMove ?? "-"}★ / ${player.weakFoot ?? "-"}★`} />
+              <Info k="Skill / WF" v={`${player.skillMove ?? "-"}★ / ${player.weakFoot ?? "-"}★${detail?.skillMoveName ? ` · ${detail.skillMoveName}` : ""}`} />
               <Info k="Foot" v={player.strongFoot} />
               <Info k={t("starSigning")} v={player.starSigningBuyPrice ? <ShardAmount value={player.starSigningBuyPrice} /> : "—"} />
               <Info k={lang === "ar" ? "سعر بيع الشاردز" : "Shard sell value"} v={player.starSigningSellPrice ? <ShardAmount value={player.starSigningSellPrice} /> : "—"} />

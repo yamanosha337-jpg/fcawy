@@ -69,16 +69,20 @@ export function PlayerArtwork({ player, ovr, className }: { player: Player; ovr?
   );
 }
 
-export function PlayerPlaystyles({ player }: { player: Player }) {
+export function PlayerPlaystyles({ player, names }: { player: Player; names?: string[] | undefined }) {
   const styles = playstyleList(player);
   if (!styles.length) return null;
+  const raw: unknown[] = Array.isArray(player.playstyles) ? player.playstyles : [];
   return (
     <ul aria-label="PlayStyles" className="flex flex-wrap justify-center gap-1">
-      {styles.map((style) => (
-        <li key={style} className="max-w-full rounded border border-accent/40 bg-accent/10 px-1.5 py-1 text-[10px] font-semibold uppercase text-accent">
-          {playstyleName(style)}
-        </li>
-      ))}
+      {styles.map((style) => {
+        const given = names?.[raw.indexOf(style)];
+        const level = /_([123])$/.exec(style)?.[1];
+        const label = given ? `${given}${level === "2" ? "+" : level === "3" ? "++" : ""}` : playstyleName(style);
+        return (
+          <li key={style} className="max-w-full rounded border border-accent/40 bg-accent/10 px-1.5 py-1 text-[10px] font-semibold uppercase text-accent">{label}</li>
+        );
+      })}
     </ul>
   );
 }
