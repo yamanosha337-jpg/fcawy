@@ -16,7 +16,7 @@ export const Route = createFileRoute("/players")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "FC Mobile 27 Players Database | FC Hub 27" },
+      { title: "FC Mobile 27 Players Database | FCAWY" },
       { name: "description", content: "Search every FC Mobile 27 card with full stats, Star Signing prices and a max upgrade simulator." },
       { property: "og:title", content: "FC Mobile 27 Players Database" },
       { property: "og:description", content: "Search, compare and max out FC Mobile 27 cards." },

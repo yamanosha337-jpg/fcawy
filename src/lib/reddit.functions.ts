@@ -4,7 +4,7 @@ import { parseRedditAtom, parseRedditListing, type RedditPost, type RedditResult
 const SUB = "FUTMobile";
 const CACHE_MS = 5 * 60_000;
 const cache = new Map<RedditSort, { at: number; result: RedditResult }>();
-const UA = "web:fc-hub-27:1.0 (read-only public feed viewer)";
+const UA = "web:fcawy:1.0 (read-only public feed viewer)";
 
 const SORTS: RedditSort[] = ["hot", "new", "top"];
 const query = (sort: RedditSort) => `limit=30&raw_json=1${sort === "top" ? "&t=week" : ""}`;

@@ -10,7 +10,7 @@ export const Route = createFileRoute("/ovr-calculator")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "FC Mobile 27 Squad OVR Calculator | FC Hub 27" },
+      { title: "FC Mobile 27 Squad OVR Calculator | FCAWY" },
       { name: "description", content: "Type your 11 players' OVR and rank to instantly get your FC Mobile squad OVR." },
       { property: "og:title", content: "FC Mobile 27 Squad OVR Calculator" },
       { property: "og:description", content: "Simple squad OVR calculator for FC Mobile 27." },

@@ -3,7 +3,7 @@ import type { Player, RedeemCode, Short } from "./fc-types";
 import { cardKey, rawModeScores } from "./mode-rating";
 
 const BASE = "https://fcmobileforum.com";
-const UA = { "User-Agent": "Mozilla/5.0 (compatible; FCMobileHub/1.0)" };
+const UA = { "User-Agent": "Mozilla/5.0 (compatible; FCAWY/1.0)" };
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url, { headers: UA });

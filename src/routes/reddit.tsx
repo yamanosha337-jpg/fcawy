@@ -4,7 +4,7 @@ import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/reddit")({
   head: () => ({ meta: [
-    { title: "r/FUTMobile على Reddit | FC Hub 27" },
+    { title: "r/FUTMobile على Reddit | FCAWY" },
     { name: "description", content: "أحدث وأشهر بوستات مجتمع FC Mobile على Reddit في مكان واحد." },
     { property: "og:title", content: "r/FUTMobile على Reddit" },
     { property: "og:type", content: "website" },

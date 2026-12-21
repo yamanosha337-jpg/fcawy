@@ -15,7 +15,7 @@ export const Route = createFileRoute("/compare")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Compare FC Mobile 27 Players | FC Hub 27" },
+      { title: "Compare FC Mobile 27 Players | FCAWY" },
       { name: "description", content: "Side-by-side comparison of FC Mobile 27 player stats, OVR and attributes." },
       { property: "og:title", content: "Compare FC Mobile 27 Players" },
       { property: "og:description", content: "Side-by-side FC Mobile player comparison." },

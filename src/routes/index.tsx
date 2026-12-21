@@ -16,9 +16,9 @@ export const Route = createFileRoute("/")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "FC Hub 27 — FC Mobile players, codes & AI coach" },
+      { title: "FCAWY — FC Mobile players, codes & AI coach" },
       { name: "description", content: "Everything for FC Mobile 27: player database, comparisons, redeem codes, OVR calculator and an AI squad coach." },
-      { property: "og:title", content: "FC Hub 27 — your FC Mobile companion" },
+      { property: "og:title", content: "FCAWY — your FC Mobile companion" },
       { property: "og:description", content: "Players, codes, OVR calculator and an AI squad coach for FC Mobile 27." },
     ],
   }),

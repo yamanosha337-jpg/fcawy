@@ -14,7 +14,7 @@ export const Route = createFileRoute("/budget-calculator")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "FC Mobile 27 Shards Budget Calculator | FC Hub 27" },
+      { title: "FC Mobile 27 Shards Budget Calculator | FCAWY" },
       { name: "description", content: "Enter your shards budget, pick players to buy and see what is left or how many shards you still need." },
       { property: "og:title", content: "FC Mobile 27 Shards Budget Calculator" },
       { property: "og:description", content: "Plan Star Signing buys within your shards budget." },

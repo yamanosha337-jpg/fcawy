@@ -12,7 +12,7 @@ export const Route = createFileRoute("/codes")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "FC Mobile 27 Redeem Codes | FC Hub 27" },
+      { title: "FC Mobile 27 Redeem Codes | FCAWY" },
       { name: "description", content: "Latest active and expired FC Mobile redeem codes with one-tap copy and redeem." },
       { property: "og:title", content: "FC Mobile 27 Redeem Codes" },
       { property: "og:description", content: "Copy and redeem the newest FC Mobile codes in one tap." },

@@ -38,7 +38,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen pb-24 md:pb-8">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-          <Link to="/" className="font-display text-3xl leading-none text-gradient-primary">FC HUB 27</Link>
+          <Link to="/" className="font-display text-3xl leading-none text-gradient-primary">FCAWY</Link>
           <nav className="hidden flex-1 items-center gap-1 md:flex">
             {NAV.map((n) => (
               <Link key={n.to} to={n.to}

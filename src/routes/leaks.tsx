@@ -19,7 +19,7 @@ export const Route = createFileRoute("/leaks")({
   // Start loading but do not wait: the page opens at once and shows placeholders until the feed arrives.
   loader: ({ context }) => { void context.queryClient.prefetchQuery(leaksQuery); },
   head: () => ({ meta: [
-    { title: "أحدث تسريبات MadridistaaFC | FC Hub 27" },
+    { title: "أحدث تسريبات MadridistaaFC | FCAWY" },
     { name: "description", content: "أحدث بوستات MadridistaaFC على X تلقائيًا: تسريبات FC Mobile بالنصوص والصور ومعاينات الفيديو." },
     { property: "og:title", content: "أحدث تسريبات MadridistaaFC" },
     { property: "og:description", content: "تابع بوستات التسريبات والصور والفيديوهات فور نزولها في فيد واحد." },

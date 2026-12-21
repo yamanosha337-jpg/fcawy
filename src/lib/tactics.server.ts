@@ -4,7 +4,7 @@ import { extractPageText, pickTacticsSources, TACTICS_SOURCES } from "./tactics-
 const CACHE_MS = 6 * 60 * 60_000;
 const MAX_CHARS = 7000;
 const cache = new Map<string, { at: number; text: string }>();
-const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; FCMobileHub/1.0)", Accept: "text/html,application/xhtml+xml" };
+const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; FCAWY/1.0)", Accept: "text/html,application/xhtml+xml" };
 
 async function pageText(url: string, signal?: AbortSignal): Promise<string | null> {
   const hit = cache.get(url);

@@ -13,7 +13,7 @@ export const Route = createFileRoute("/news")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "FC Mobile 27 News Feed | FC Hub 27" },
+      { title: "FC Mobile 27 News Feed | FCAWY" },
       { name: "description", content: "FC Mobile news from Facebook pages and the latest YouTube Shorts reviews in one feed." },
       { property: "og:title", content: "FC Mobile 27 News Feed" },
       { property: "og:description", content: "Facebook posts and YouTube Shorts about FC Mobile." },
