@@ -183,3 +183,33 @@ export function overallBranches(advice: BranchAdvice[], rank: number): BranchKey
   const total = (k: BranchKey) => advice.reduce((s, a) => s + a.gains[k], 0);
   return [...keys].sort((a, b) => total(b) - total(a)).slice(0, branchSlots(rank));
 }
+
+/** Unrounded, unclamped model scores for the three modes, used to rank cards against each other. */
+export function rawModeScores(p: Player, add: Record<string, number> = {}): number[] | null {
+  const group = groupOf(p.position);
+  if (!group) return null;
+  const out: number[] = [];
+  for (const mode of MODES) {
+    const { avg, known } = weightedAverage(p, group, mode, add);
+    if (!known) return null;
+    out.push(scale(avg, p.ovr) + bonus(p, group, mode));
+  }
+  return out;
+}
+
+/** Identifies one card design. The source lists a tradable and an untradable copy of many cards with identical stats. */
+export const cardKey = (p: Pick<Player, "id" | "playerId" | "program" | "ovr">) => `${p.playerId ?? p.id}-${p.program ?? ""}-${p.ovr}`;
+
+export interface PeerRank { rank: number; total: number; beats: number }
+
+/** Where a value stands among other cards: rank 1 is best, beats is the percentage of the others it is above. */
+export function rankAmong(value: number, others: number[]): PeerRank {
+  const higher = others.filter((v) => v > value + 1e-9).length;
+  const lower = others.filter((v) => v < value - 1e-9).length;
+  const ties = others.length - higher - lower;
+  return {
+    rank: higher + 1,
+    total: others.length + 1,
+    beats: others.length ? Math.round(((lower + ties / 2) / others.length) * 100) : 0,
+  };
+}

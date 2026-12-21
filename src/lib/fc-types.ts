@@ -22,6 +22,7 @@ export interface Player {
   stats6: number;
   attributes?: Record<string, number>;
   gkStats?: Record<string, number | null> | null;
+  playerId?: number;
   traitNames?: string[] | null;
   playstyleNames?: string[] | null;
   skillMoveName?: string | null;

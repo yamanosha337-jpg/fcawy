@@ -60,3 +60,19 @@ describe("skill branch bonuses", () => {
     withBranch.forEach((r, i) => expect(r.score).toBeGreaterThan(before[i]!.score));
   });
 });
+
+describe("peer ranking", () => {
+  it("ranks a value among others and counts ties as half", async () => {
+    const { rankAmong } = await import("./mode-rating");
+    expect(rankAmong(9, [8, 7, 6, 5])).toEqual({ rank: 1, total: 5, beats: 100 });
+    expect(rankAmong(5.5, [8, 7, 6, 5])).toEqual({ rank: 4, total: 5, beats: 25 });
+    expect(rankAmong(7, [8, 7, 6, 5]).beats).toBe(63);
+    expect(rankAmong(7, [])).toEqual({ rank: 1, total: 1, beats: 0 });
+  });
+  it("gives the tradable and untradable copies of one card the same key", async () => {
+    const { cardKey } = await import("./mode-rating");
+    const a = { id: 1, playerId: 261278, program: "programname_icons", ovr: 124 };
+    expect(cardKey(a)).toBe(cardKey({ ...a, id: 2 }));
+    expect(cardKey(a)).not.toBe(cardKey({ ...a, ovr: 120 }));
+  });
+});

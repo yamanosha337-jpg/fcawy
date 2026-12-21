@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { Player, RedeemCode, Short } from "./fc-types";
+import { cardKey, rawModeScores } from "./mode-rating";
 
 const BASE = "https://fcmobileforum.com";
 const UA = { "User-Agent": "Mozilla/5.0 (compatible; FCMobileHub/1.0)" };
@@ -30,6 +31,43 @@ export const listPlayers = createServerFn({ method: "GET" })
     if (data.minOvr) params.set("minOvr", String(data.minOvr));
     const r = await getJson<{ players: Player[]; total: number }>(`${BASE}/api/v1/player-filter?${params}`);
     return { players: r.players, total: r.total };
+  });
+
+export interface PeerScore { key: string; scores: number[] }
+const peersCache = new Map<string, { at: number; value: PeerScore[] }>();
+
+/** Model scores of the other cards that play the same position at a similar level, for ranking one card against them. */
+export const getPeers = createServerFn({ method: "GET" })
+  .inputValidator((d: { position: string; minOvr: number }) => ({
+    position: /^[A-Z]{2,3}$/.test(d.position ?? "") ? d.position : "",
+    minOvr: Math.min(130, Math.max(60, Math.floor(Number(d.minOvr) || 100))),
+  }))
+  .handler(async ({ data }): Promise<PeerScore[]> => {
+    if (!data.position) return [];
+    const cacheKey = `${data.position}-${data.minOvr}`;
+    const hit = peersCache.get(cacheKey);
+    if (hit && Date.now() - hit.at < 2 * 60 * 60_000) return hit.value;
+    const seen = new Map<string, PeerScore>();
+    try {
+      let offset = 0;
+      for (let page = 0; page < 6; page++) {
+        const params = new URLSearchParams({ limit: "100", offset: String(offset), position: data.position, minOvr: String(data.minOvr) });
+        const r = await getJson<{ players?: Player[]; total?: number }>(`${BASE}/api/v1/player-filter?${params}`);
+        const players = r.players ?? [];
+        for (const p of players) {
+          const scores = rawModeScores(p);
+          const key = cardKey(p);
+          if (scores && !seen.has(key)) seen.set(key, { key, scores });
+        }
+        offset += players.length;
+        if (!players.length || offset >= (r.total ?? 0) || seen.size >= 300) break;
+      }
+    } catch {
+      if (!seen.size) return hit?.value ?? [];
+    }
+    const value = [...seen.values()];
+    if (value.length) peersCache.set(cacheKey, { at: Date.now(), value });
+    return value;
   });
 
 export interface PlayerDetail {
