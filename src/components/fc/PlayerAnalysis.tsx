@@ -1,12 +1,14 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ClipboardList, Crosshair, Dumbbell, Footprints, Gem, Send, Shield, Swords, Trophy, type LucideIcon } from "lucide-react";
 import type { Player } from "@/lib/fc-types";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import {
-  BRANCH_BONUS, BRANCH_STATS, MODES, STAT_NAMES, adviseBranches, branchBonuses, branchSlots, rateModes,
+  BRANCH_BONUS, BRANCH_STATS, MODES, STAT_NAMES, adviseBranches, branchBonuses, branchSlots, cardKey, rankAmong, rateModes, rawModeScores,
   type BranchKey, type Level, type Mode, type StatNote,
 } from "@/lib/mode-rating";
+import { getPeers } from "@/lib/fc.functions";
 import { AskCoachButton } from "./AskCoachButton";
 
 const MODE_META: Record<Mode, { name: string; icon: LucideIcon; hue: number }> = {
@@ -98,6 +100,19 @@ export function PlayerAnalysis({ player }: { player: Player }) {
   const picks: BranchKey[] = skillMode === "off" ? [] : skillMode === "manual" ? manual.slice(0, slots) : autoPicks;
 
   const before = useMemo(() => rateModes(player), [player]);
+  // Rank against real cards of the same position at a similar level (without skill points, so everyone is on equal footing).
+  const peerMinOvr = Math.max(100, player.ovr - 6);
+  const { data: peers } = useQuery({
+    queryKey: ["peers", player.position, peerMinOvr],
+    queryFn: () => getPeers({ data: { position: player.position, minOvr: peerMinOvr } }),
+    staleTime: 60 * 60_000,
+  });
+  const own = useMemo(() => rawModeScores(player), [player]);
+  const peerRanks = useMemo(() => {
+    if (!own || !peers) return null;
+    const others = peers.filter((x) => x.key !== cardKey(player));
+    return others.length >= 5 ? own.map((v, i) => rankAmong(v, others.map((x) => x.scores[i] ?? 0))) : null;
+  }, [own, peers, player]);
   const addKey = picks.join(",");
   const after = useMemo(() => rateModes(player, branchBonuses(picks)), [player, addKey]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!before || !after) return null;
@@ -139,11 +154,24 @@ export function PlayerAnalysis({ player }: { player: Player }) {
               <ScoreRing score={r.score} hue={meta.hue} delay={i * 160} />
               <div className="mt-1 text-xs font-bold" style={{ color: `oklch(0.88 0.17 ${meta.hue})` }}>{ar ? LEVEL_NAMES[r.level].ar : LEVEL_NAMES[r.level].en}</div>
               <div className="text-[11px] font-semibold leading-tight text-muted-foreground" dir="ltr">{meta.name}</div>
+              {peerRanks?.[i] && (
+                <div className="mt-1.5 rounded-lg bg-background/60 px-1 py-1 text-[10px] font-bold leading-tight" dir="ltr" title={ar ? `أحسن من ${peerRanks[i].beats}% من نظرائه` : `Better than ${peerRanks[i].beats}% of its peers`}>
+                  <span className="text-foreground">#{peerRanks[i].rank}</span><span className="text-muted-foreground"> / {peerRanks[i].total}</span>
+                </div>
+              )}
               <div className={cn("mx-auto mt-1 h-5 w-fit rounded-full px-2 text-[10px] font-bold leading-5 transition", delta >= 0.1 ? "bg-primary/20 text-primary" : "opacity-0")} dir="ltr" aria-hidden={delta < 0.1}>+{delta.toFixed(1)}</div>
             </div>
           );
         })}
       </div>
+
+      {peerRanks && (
+        <p className="text-xs leading-6 text-muted-foreground">
+          {ar
+            ? `الترتيب بين ${peerRanks[0]?.total} كارت ${player.position} أوفر ${peerMinOvr} فأكتر من المصدر (بدون Skill Points). أحسن من ${peerRanks[0]?.beats}% منهم في VSA، و${peerRanks[1]?.beats}% في H2H، و${peerRanks[2]?.beats}% في Manager.`
+            : `Ranked among ${peerRanks[0]?.total} ${player.position} cards at OVR ${peerMinOvr}+ from the source (no skill points). Better than ${peerRanks[0]?.beats}% in VSA, ${peerRanks[1]?.beats}% in H2H and ${peerRanks[2]?.beats}% in Manager.`}
+        </p>
+      )}
 
       <details className="rounded-2xl border border-border/70 bg-background/40 p-3 text-sm">
         <summary className="cursor-pointer font-semibold">{ar ? "ليه الأرقام دي؟" : "Why these numbers?"}</summary>
