@@ -2,10 +2,14 @@ import { GK_LABELS, STAT_LABELS, programLabel, type Player } from "./fc-types";
 import { faceStats } from "./face-stats";
 import { coachSourceSignal } from "./coach-request";
 import { MAX_RANK } from "./ovr";
+import { adviseBranches, overallBranches, rateModes } from "./mode-rating";
+import { playstyleName } from "./playstyle-icons";
 
 const BASE = "https://fcmobileforum.com";
 
 export function describeCoachPlayer(p: Player) {
+  const ratings = rateModes(p);
+  const advice = adviseBranches(p, 5);
   return {
     id: p.id,
     name: p.playerName,
@@ -21,7 +25,10 @@ export function describeCoachPlayer(p: Player) {
     stats: Object.fromEntries((p.position === "GK" ? GK_LABELS : STAT_LABELS).map((label, index) =>
       [label, faceStats(p)[index] ?? null])),
     attributes: p.attributes ?? {},
-    playstyles: p.playstyles ?? [],
+    playstyles: (Array.isArray(p.playstyles) ? p.playstyles : []).filter((x): x is string => typeof x === "string").map(playstyleName),
+    // Estimates from the card's attributes by this site's own model, 0-10. Not official ratings.
+    modeEstimates: ratings ? { vsAttack: ratings[0]?.score ?? null, headToHead: ratings[1]?.score ?? null, managerMode: ratings[2]?.score ?? null } : null,
+    bestSkillBranchesAtRank5: advice ? overallBranches(advice, 5) : null,
     skillMoves: p.skillMove ?? null,
     weakFoot: p.weakFoot ?? null,
     strongFoot: p.strongFoot ?? null,
@@ -39,7 +46,7 @@ export async function searchCoachPlayers(
   if (name.length < 2) return { status: "invalid_query", players: [] };
   try {
     const response = await fetch(`${BASE}/api/v1/player-database-search?q=${encodeURIComponent(name)}&limit=100`, {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; FCMobileHub/1.0)" },
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; FCAWY/1.0)" },
       signal: coachSourceSignal(signal),
     });
     if (!response.ok) return { status: "source_unavailable", players: [] };
@@ -70,7 +77,7 @@ export async function findCoachPlayers(input: { position: string; alternativePos
   const params = new URLSearchParams({ position, limit: "100", offset: "0" });
   try {
     const response = await fetch(`${BASE}/api/v1/player-filter?${params}`, {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; FCMobileHub/1.0)" },
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; FCAWY/1.0)" },
       signal: coachSourceSignal(signal),
     });
     if (!response.ok) return { status: "source_unavailable", players: [] };

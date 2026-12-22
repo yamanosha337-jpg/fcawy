@@ -4,14 +4,16 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import {
-  ArrowDown, ArrowUp, Bot, Calculator, Check, Coins, Copy, History, Home, ImagePlus, LoaderCircle,
+  ArrowDown, ArrowUp, Bot, Calculator, Check, Coins, Copy, History, Home, ImagePlus, LoaderCircle, Pencil,
   MessageSquarePlus, RotateCcw, Search, Sparkles, Square, Trash2, TriangleAlert, X,
 } from "lucide-react";
 import { buildMemory, peekCoachDraft, clearCoachDraft, deleteThread, getThread, loadThreads, newThreadId, saveThread, type CoachThread } from "@/lib/coach-history";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 import { usableKeys } from "@/lib/coach-keys";
+import { loadStyle, saveStyle, type AnswerStyle } from "@/lib/coach-style";
 import { CoachKeys } from "./CoachKeys";
 
 type Img = { type: "file"; mediaType: string; filename: string; url: string };
@@ -194,10 +196,41 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-function MessageRow({ m, last, busy, onRetry, onZoom }: { m: UIMessage; last: boolean; busy: boolean; onRetry: () => void; onZoom: (url: string) => void }) {
+function IconCopy({ text }: { text: string }) {
   const { L } = useL();
+  const [done, setDone] = useState(false);
+  return (
+    <button type="button" aria-label={L("نسخ", "Copy")} title={L("نسخ", "Copy")}
+      className="grid size-7 place-items-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+      onClick={() => {
+        Promise.resolve(navigator.clipboard?.writeText(text))
+          .then(() => { setDone(true); window.setTimeout(() => setDone(false), 1500); })
+          .catch(() => {});
+      }}>
+      {done ? <Check className="size-3.5 text-primary" /> : <Copy className="size-3.5" />}
+    </button>
+  );
+}
+
+function MessageRow({ m, last, busy, onRetry, onZoom, onEdit, onMore }: { m: UIMessage; last: boolean; busy: boolean; onRetry: () => void; onZoom: (url: string) => void; onEdit: (id: string, text: string) => void; onMore: () => void }) {
+  const { L } = useL();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
   const images = m.parts.filter((p): p is Extract<typeof p, { type: "file" }> => p.type === "file" && p.mediaType.startsWith("image/"));
   const text = messageText(m);
+  if (m.role === "user" && editing) {
+    return (
+      <div className="coach-in flex justify-end">
+        <div className="w-full max-w-[92%] space-y-2 md:max-w-[75%]">
+          <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus rows={3} dir="auto" className="min-h-24 rounded-2xl bg-background text-base" />
+          <div className="flex justify-end gap-2">
+            <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>{L("إلغاء", "Cancel")}</Button>
+            <Button type="button" size="sm" disabled={!draft.trim() || busy} onClick={() => { setEditing(false); onEdit(m.id, draft.trim()); }}>{L("حفظ وإرسال", "Save & send")}</Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (m.role === "user") {
     return (
       <div className="coach-in flex justify-end">
@@ -212,6 +245,16 @@ function MessageRow({ m, last, busy, onRetry, onZoom }: { m: UIMessage; last: bo
             </div>
           )}
           {text && <div className="whitespace-pre-wrap break-words rounded-3xl rounded-ee-md bg-gradient-primary px-4 py-2.5 text-[0.95rem] font-medium leading-relaxed text-primary-foreground shadow-lg">{text}</div>}
+          {text && (
+            <div className="flex justify-end gap-0.5">
+              <IconCopy text={text} />
+              <button type="button" disabled={busy} aria-label={L("تعديل", "Edit")} title={L("تعديل", "Edit")}
+                className="grid size-7 place-items-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground disabled:opacity-40"
+                onClick={() => { setDraft(text); setEditing(true); }}>
+                <Pencil className="size-3.5" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -228,6 +271,11 @@ function MessageRow({ m, last, busy, onRetry, onZoom }: { m: UIMessage; last: bo
             {last && (
               <button type="button" onClick={onRetry} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted-foreground transition hover:bg-secondary hover:text-foreground">
                 <RotateCcw className="size-3.5" /> {L("إعادة الرد", "Retry reply")}
+              </button>
+            )}
+            {last && (
+              <button type="button" onClick={onMore} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted-foreground transition hover:bg-secondary hover:text-foreground">
+                {L("فصّل أكتر", "More detail")}
               </button>
             )}
           </div>
@@ -253,10 +301,14 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
   };
   const fileRef = useRef<HTMLInputElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
-  const { messages, sendMessage, regenerate, clearError, status, stop, error } = useChat({
+  const [style, setStyle] = useState<AnswerStyle>("short");
+  const styleRef = useRef<AnswerStyle>("short");
+  useEffect(() => { const saved = loadStyle(); styleRef.current = saved; setStyle(saved); }, []);
+  const changeStyle = (next: AnswerStyle) => { styleRef.current = next; setStyle(next); saveStyle(next); };
+  const { messages, sendMessage, regenerate, clearError, status, stop, error, setMessages } = useChat({
     id: threadId,
     messages: getThread(threadId)?.messages ?? [],
-    transport: new DefaultChatTransport({ api: "/api/coach", body: () => ({ memory: buildMemory(threadId), keys: usableKeys() }) }),
+    transport: new DefaultChatTransport({ api: "/api/coach", body: () => ({ memory: buildMemory(threadId), keys: usableKeys(), style: styleRef.current }) }),
   });
   useEffect(() => {
     if (status === "submitted" || status === "streaming" || messages.length === 0) return;
@@ -360,6 +412,20 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
     if (fileRef.current) fileRef.current.value = "";
   };
   const retry = () => { setStalled(false); clearError(); stick.current = true; void regenerate(); };
+  // Editing a message drops everything after it and asks again with the new text (pictures stay attached).
+  const editMessage = (id: string, newText: string) => {
+    const index = messages.findIndex((x) => x.id === id);
+    const original = messages[index];
+    if (index < 0 || !original) return;
+    const files = original.parts
+      .filter((p): p is Extract<typeof p, { type: "file" }> => p.type === "file")
+      .map((p): Img => ({ type: "file", mediaType: p.mediaType, filename: p.filename ?? "squad.jpg", url: p.url }));
+    setStalled(false);
+    clearError();
+    setMessages(messages.slice(0, index));
+    send(newText, files);
+  };
+  const askMore = () => send(L("فصّل أكتر في إجابتك الأخيرة", "Give more detail on your last answer"));
 
   const suggestions = [
     { icon: ImagePlus, title: L("حلل تشكيلتي", "Analyze my squad"), hint: L("ارفع صورة التشكيلة", "Upload a screenshot"), run: () => fileRef.current?.click() },
@@ -410,7 +476,7 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
               </div>
             </div>
           ) : (
-            messages.map((m, i) => <MessageRow key={m.id} m={m} last={i === messages.length - 1} busy={busy} onRetry={retry} onZoom={setZoom} />)
+            messages.map((m, i) => <MessageRow key={m.id} m={m} last={i === messages.length - 1} busy={busy} onRetry={retry} onZoom={setZoom} onEdit={editMessage} onMore={askMore} />)
           )}
           {thinking && (
             <div role="status" aria-live="polite" className="coach-in flex items-center gap-3">
@@ -474,6 +540,11 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } }} />
           <div className="flex items-center gap-1 px-1 pb-0.5">
             <Button type="button" size="icon" variant="ghost" className="rounded-full" aria-label={t("attachSquad")} title={t("attachSquad")} onClick={() => fileRef.current?.click()}><ImagePlus /></Button>
+            <button type="button" onClick={() => changeStyle(style === "short" ? "detailed" : "short")} aria-pressed={style === "detailed"}
+              title={L("حجم الرد: مختصر أو مفصّل", "Answer length: short or detailed")}
+              className={cn("rounded-full border px-2.5 py-1 text-[11px] font-bold transition", style === "detailed" ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground hover:text-foreground")}>
+              {style === "detailed" ? L("رد مفصّل", "Detailed") : L("رد مختصر", "Short")}
+            </button>
             <span className="hidden flex-1 px-2 text-xs text-muted-foreground sm:block">{L("Enter للإرسال · Shift+Enter سطر جديد", "Enter to send · Shift+Enter for a new line")}</span>
             <span className="flex-1 sm:hidden" />
             {busy ? (
