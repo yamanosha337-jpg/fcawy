@@ -16,7 +16,7 @@ const splitList = (v?: string) => (v ?? "").split(/[,\n]/).map((x) => x.trim()).
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/udc_google_gemini_api/v1beta";
 
 export async function handleCoach(request: Request) {
-  const signal = coachSourceSignal(request.signal, 50_000);
+  const signal = coachSourceSignal(request.signal, 100_000);
   const apiKey = process.env['LOVABLE_API_KEY'];
   const geminiKey = process.env['UDC_GOOGLE_GEMINI_API_API_KEY'];
   const body = (await request.json()) as { messages: UIMessage[]; lang?: string; memory?: string; keys?: unknown; style?: unknown };
@@ -84,7 +84,7 @@ ${String(body.memory).slice(0, 8000)}` : ""}`;
     model: provider(models[0]!),
     instructions,
     messages: await convertToModelMessages(body.messages.slice(-12)),
-    providerOptions: { google: { thinkingConfig: { thinkingLevel: (process.env['COACH_THINKING'] ?? "medium") as "minimal" | "low" | "medium" | "high" } } },
+    providerOptions: { google: { thinkingConfig: { thinkingLevel: (process.env['COACH_THINKING'] ?? (detailed ? "medium" : "low")) as "minimal" | "low" | "medium" | "high" } } },
     maxRetries: 0,
     maxOutputTokens: 3000,
     timeout: { totalMs: 44_000, stepMs: 25_000 },

@@ -54,4 +54,17 @@ describe("coach fetch resilience", () => {
     expect(res.status).toBe(503);
     expect(await res.text()).toBe("last");
   });
+
+  it("moves straight to the next model when the first one is too slow to start", async () => {
+    const calls: string[] = [];
+    const doFetch = async (target: string) => {
+      const model = /models\/([^:]+):/.exec(target)![1]!;
+      calls.push(model);
+      if (model === "m1") throw new DOMException("Model connection timed out", "TimeoutError");
+      return reply(200, "ok");
+    };
+    const coachFetch = createCoachFetch({ routes: [{ direct: true, key: "keyAAAA" }], models: ["m1", "m2"], gatewayUrl: GATEWAY, directUrl: DIRECT, signal: new AbortController().signal, doFetch, sleep: async () => {} });
+    expect((await coachFetch(url("m1"), {})).status).toBe(200);
+    expect(calls).toEqual(["m1", "m2"]);
+  });
 });

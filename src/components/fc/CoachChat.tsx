@@ -358,7 +358,7 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
   }, [restart]);
   // A reply that never starts or never ends: stop waiting and offer a retry.
   useEffect(() => {
-    if (busy && elapsed >= 90) { void actions.current.stop(); setStalled(true); }
+    if (busy && elapsed >= 120) { void actions.current.stop(); setStalled(true); }
   }, [busy, elapsed]);
   // The app was closed while a question was unanswered: ask it again when the chat reopens.
   const resumed = useRef(false);

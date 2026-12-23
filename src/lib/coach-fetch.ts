@@ -77,6 +77,8 @@ export function createCoachFetch(opts: CoachFetchOptions) {
             lastError = error;
             log("Coach model connection failed", error instanceof Error ? error.name : "unknown");
             if (opts.signal.aborted) throw error;
+            // A model that took too long to start answering is not retried; the next model gets the time instead.
+            if (error instanceof Error && error.name === "TimeoutError") { cool(`model:${model}`, 60_000); tryNextModel = true; break; }
             if (retry < 1) { await sleep(700); continue; }
             cool(`model:${model}`, 20_000);
             tryNextModel = true;
