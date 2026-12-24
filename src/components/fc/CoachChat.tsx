@@ -5,9 +5,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import {
   ArrowDown, ArrowUp, Bot, Calculator, Check, Coins, Copy, History, Home, ImagePlus, LoaderCircle, Pencil,
-  MessageSquarePlus, RotateCcw, Search, Sparkles, Square, Trash2, TriangleAlert, X,
+  MessageSquarePlus, Pin, PinOff, RotateCcw, Search, Sparkles, Square, Trash2, TriangleAlert, X,
 } from "lucide-react";
-import { buildMemory, peekCoachDraft, clearCoachDraft, deleteThread, getThread, loadThreads, newThreadId, saveThread, type CoachThread } from "@/lib/coach-history";
+import { buildMemory, peekCoachDraft, clearCoachDraft, deleteThread, getThread, loadThreads, newThreadId, renameThread, saveThread, togglePin, type CoachThread } from "@/lib/coach-history";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { usableKeys } from "@/lib/coach-keys";
 import { loadStyle, saveStyle, type AnswerStyle } from "@/lib/coach-style";
 import { CoachKeys } from "./CoachKeys";
+import { CoachDiagnose } from "./CoachDiagnose";
 
 type Img = { type: "file"; mediaType: string; filename: string; url: string };
 /** Shrink to max 1280px JPEG data URL so uploads stay small and reliable. */
@@ -55,7 +56,12 @@ function CoachLayout({ threadId }: { threadId: string }) {
     refresh();
     if (id === threadId) startNew();
   };
-  const list = <HistoryList threads={threads} activeId={threadId} onNew={startNew} onRemove={remove} onPick={() => setHistoryOpen(false)} />;
+  const pin = (id: string) => { togglePin(id); refresh(); };
+  const rename = (id: string, current: string) => {
+    const next = typeof window !== "undefined" ? window.prompt(L("اسم المحادثة", "Chat name"), current) : null;
+    if (next && next.trim()) { renameThread(id, next); refresh(); }
+  };
+  const list = <HistoryList threads={threads} activeId={threadId} onNew={startNew} onRemove={remove} onPick={() => setHistoryOpen(false)} onPin={pin} onRename={rename} />;
   return (
     <div className="fixed inset-0 z-50 flex bg-background md:static md:inset-auto md:z-auto md:mx-auto md:h-[calc(100dvh-8.5rem)] md:max-w-6xl md:gap-3 md:bg-transparent">
       <aside className="hidden w-64 shrink-0 flex-col overflow-hidden rounded-3xl border border-border/60 bg-card/50 backdrop-blur md:flex">{list}</aside>
@@ -89,13 +95,13 @@ function dayGroup(ts: number, L: Tr) {
   return L("أقدم", "Older");
 }
 
-function HistoryList({ threads, activeId, onNew, onRemove, onPick }: {
-  threads: CoachThread[]; activeId: string; onNew: () => void; onRemove: (id: string) => void; onPick: () => void;
+function HistoryList({ threads, activeId, onNew, onRemove, onPick, onPin, onRename }: {
+  threads: CoachThread[]; activeId: string; onNew: () => void; onRemove: (id: string) => void; onPick: () => void; onPin: (id: string) => void; onRename: (id: string, current: string) => void;
 }) {
   const { L } = useL();
   const groups: { label: string; items: CoachThread[] }[] = [];
   for (const th of threads) {
-    const label = dayGroup(th.updatedAt, L);
+    const label = th.pinned ? L("المثبّتة", "Pinned") : dayGroup(th.updatedAt, L);
     const g = groups.find((x) => x.label === label);
     if (g) g.items.push(th); else groups.push({ label, items: [th] });
   }
@@ -113,6 +119,14 @@ function HistoryList({ threads, activeId, onNew, onRemove, onPick }: {
               {g.items.map((th) => (
                 <div key={th.id} className={`group flex items-center rounded-xl transition ${th.id === activeId ? "bg-primary/15 ring-1 ring-primary/40" : "hover:bg-secondary/70"}`}>
                   <Link to="/coach/$threadId" params={{ threadId: th.id }} onClick={onPick} className="min-w-0 flex-1 truncate px-3 py-2 text-sm">{th.title}</Link>
+                  <button type="button" aria-label={L("تثبيت", "Pin")} onClick={() => onPin(th.id)}
+                    className={cn("grid size-7 shrink-0 place-items-center rounded-lg transition hover:bg-secondary", th.pinned ? "text-primary" : "text-muted-foreground md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100")}>
+                    {th.pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
+                  </button>
+                  <button type="button" aria-label={L("تغيير الاسم", "Rename")} onClick={() => onRename(th.id, th.title)}
+                    className="grid size-7 shrink-0 place-items-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100">
+                    <Pencil className="size-3.5" />
+                  </button>
                   <button type="button" aria-label={L("حذف", "Delete")} onClick={() => onRemove(th.id)}
                     className="me-1 grid size-7 shrink-0 place-items-center rounded-lg text-muted-foreground transition hover:bg-destructive/20 hover:text-destructive md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100">
                     <Trash2 className="size-3.5" />
@@ -336,11 +350,14 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
   const busyRef = useRef(busy);
   busyRef.current = busy;
   const [stalled, setStalled] = useState(false);
+  const [emptyReply, setEmptyReply] = useState(false);
+  const wasBusy = useRef(false);
   const stalledRef = useRef(false);
   stalledRef.current = stalled;
   const restart = useCallback(async () => {
     stick.current = true;
     setStalled(false);
+    setEmptyReply(false);
     await actions.current.stop();
     actions.current.clearError();
     void actions.current.regenerate();
@@ -356,6 +373,15 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [restart]);
+  // A request that finished without any answer and without an error would otherwise end in silence.
+  useEffect(() => {
+    if (wasBusy.current && !busy && !error && !stalledRef.current) {
+      const last = messages.at(-1);
+      const answered = last?.role === "assistant" && (messageText(last).length > 0 || last.parts.some((p) => p.type.startsWith("tool-")));
+      if (!answered) setEmptyReply(true);
+    }
+    wasBusy.current = busy;
+  }, [busy, error, messages]);
   // A reply that never starts or never ends: stop waiting and offer a retry.
   useEffect(() => {
     if (busy && elapsed >= 120) { void actions.current.stop(); setStalled(true); }
@@ -401,6 +427,7 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
   const send = (text: string, withFiles: Img[] = []) => {
     stick.current = true;
     setStalled(false);
+    setEmptyReply(false);
     sendMessage(withFiles.length ? { text, files: withFiles } : { text });
   };
   const submit = (e?: React.FormEvent) => {
@@ -411,7 +438,7 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
     setFiles([]);
     if (fileRef.current) fileRef.current.value = "";
   };
-  const retry = () => { setStalled(false); clearError(); stick.current = true; void regenerate(); };
+  const retry = () => { setStalled(false); setEmptyReply(false); clearError(); stick.current = true; void regenerate(); };
   // Editing a message drops everything after it and asks again with the new text (pictures stay attached).
   const editMessage = (id: string, newText: string) => {
     const index = messages.findIndex((x) => x.id === id);
@@ -494,7 +521,16 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
               <TriangleAlert className="mt-0.5 size-5 shrink-0 text-accent" />
               <div className="min-w-0 flex-1 space-y-2">
                 <p>{L("الرد اتأخر أكتر من اللازم فوقفته. اضغط وجرّب تاني.", "The reply took too long and was stopped. Tap to try again.")}</p>
-                <Button type="button" size="sm" variant="outline" onClick={retry}><RotateCcw /> {L("إعادة الرد", "Retry reply")}</Button>
+                <div className="flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" onClick={retry}><RotateCcw /> {L("إعادة الرد", "Retry reply")}</Button><CoachDiagnose /></div>
+              </div>
+            </div>
+          )}
+          {emptyReply && !busy && !error && !stalled && (
+            <div role="alert" className="coach-in flex items-start gap-3 rounded-2xl border border-accent/40 bg-accent/10 p-3 text-sm">
+              <TriangleAlert className="mt-0.5 size-5 shrink-0 text-accent" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <p>{L("الكوتش قفل الاتصال من غير ما يرد. ممكن النموذج أو المفتاح فيه مشكلة. جرّب تاني أو شغّل التشخيص يقولك فين المشكلة.", "The coach closed the connection without answering. The model or key may have a problem. Retry, or run the diagnosis to see where it fails.")}</p>
+                <div className="flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" onClick={retry}><RotateCcw /> {L("إعادة الرد", "Retry reply")}</Button><CoachDiagnose /></div>
               </div>
             </div>
           )}
@@ -503,11 +539,11 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
               <TriangleAlert className="mt-0.5 size-5 shrink-0 text-destructive" />
               <div className="min-w-0 flex-1 space-y-2">
                 <p className="break-words">{error.message}</p>
-                <Button type="button" size="sm" variant="outline" onClick={retry}><RotateCcw /> {lang === "ar" ? "إعادة الرد" : "Retry reply"}</Button>
+                <div className="flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" onClick={retry}><RotateCcw /> {lang === "ar" ? "إعادة الرد" : "Retry reply"}</Button><CoachDiagnose /></div>
               </div>
             </div>
           )}
-          {!busy && !error && lastMessage?.role === "user" && (
+          {!busy && !error && !emptyReply && lastMessage?.role === "user" && (
             <Button type="button" size="sm" variant="outline" className="self-start" onClick={retry}><RotateCcw /> {lang === "ar" ? "إعادة الرد" : "Retry reply"}</Button>
           )}
         </div>
@@ -535,16 +571,19 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
           <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { void addFiles(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
           <Textarea ref={taRef} value={input} onChange={(e) => setInput(e.target.value)}
             onPaste={(e) => { const f = Array.from(e.clipboardData.files); if (f.some((x) => x.type.startsWith("image/"))) { e.preventDefault(); void addFiles(f); } }}
-            autoFocus placeholder={t("askCoach")} rows={1}
+            placeholder={t("askCoach")} rows={1}
             className="max-h-[168px] min-h-11 resize-none border-0 bg-transparent px-3 py-2.5 text-base shadow-none focus-visible:ring-0"
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } }} />
           <div className="flex items-center gap-1 px-1 pb-0.5">
             <Button type="button" size="icon" variant="ghost" className="rounded-full" aria-label={t("attachSquad")} title={t("attachSquad")} onClick={() => fileRef.current?.click()}><ImagePlus /></Button>
-            <button type="button" onClick={() => changeStyle(style === "short" ? "detailed" : "short")} aria-pressed={style === "detailed"}
-              title={L("حجم الرد: مختصر أو مفصّل", "Answer length: short or detailed")}
-              className={cn("rounded-full border px-2.5 py-1 text-[11px] font-bold transition", style === "detailed" ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground hover:text-foreground")}>
-              {style === "detailed" ? L("رد مفصّل", "Detailed") : L("رد مختصر", "Short")}
-            </button>
+            <div dir="ltr" className="flex items-center gap-1.5 text-[11px] font-bold" title={L("حجم الرد", "Answer length")}>
+              <span className={cn("transition", style === "short" ? "text-primary" : "text-muted-foreground")}>{L("مختصر", "Short")}</span>
+              <button type="button" role="switch" aria-checked={style === "detailed"} aria-label={L("رد مفصّل", "Detailed answers")} onClick={() => changeStyle(style === "short" ? "detailed" : "short")}
+                className={cn("relative h-6 w-11 shrink-0 rounded-full border transition-colors", style === "detailed" ? "border-primary bg-primary" : "border-border bg-muted")}>
+                <span className={cn("absolute top-0.5 size-5 rounded-full bg-background shadow transition-all", style === "detailed" ? "left-[1.375rem]" : "left-0.5")} />
+              </button>
+              <span className={cn("transition", style === "detailed" ? "text-primary" : "text-muted-foreground")}>{L("مفصّل", "Detailed")}</span>
+            </div>
             <span className="hidden flex-1 px-2 text-xs text-muted-foreground sm:block">{L("Enter للإرسال · Shift+Enter سطر جديد", "Enter to send · Shift+Enter for a new line")}</span>
             <span className="flex-1 sm:hidden" />
             {busy ? (

@@ -1,11 +1,11 @@
 import type { UIMessage } from "ai";
 
-export type CoachThread = { id: string; title: string; updatedAt: number; messages: UIMessage[] };
+export type CoachThread = { id: string; title: string; updatedAt: number; messages: UIMessage[]; pinned?: boolean; customTitle?: boolean };
 const KEY = "fc-coach-threads";
 
 export function loadThreads(): CoachThread[] {
   if (typeof window === "undefined") return [];
-  try { return (JSON.parse(localStorage.getItem(KEY) ?? "[]") as CoachThread[]).sort((a, b) => b.updatedAt - a.updatedAt); } catch { return []; }
+  try { return (JSON.parse(localStorage.getItem(KEY) ?? "[]") as CoachThread[]).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.updatedAt - a.updatedAt); } catch { return []; }
 }
 function save(list: CoachThread[]) {
   try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {
@@ -21,7 +21,17 @@ export function saveThread(id: string, messages: UIMessage[]) {
   const first = messages.find((m) => m.role === "user")?.parts.find((p) => p.type === "text");
   const title = (first && "text" in first ? first.text : "").slice(0, 40) || "محادثة جديدة";
   const rest = list.filter((t) => t.id !== id);
-  save([{ id, title, updatedAt: Date.now(), messages }, ...rest]);
+  const existing = list.find((t) => t.id === id);
+  // A name the user chose and the pin survive every later save of the same chat.
+  save([{ id, title: existing?.customTitle ? existing.title : title, updatedAt: Date.now(), messages, ...(existing?.pinned ? { pinned: true } : {}), ...(existing?.customTitle ? { customTitle: true } : {}) }, ...rest]);
+}
+export function renameThread(id: string, title: string) {
+  const name = title.trim().slice(0, 60);
+  if (!name) return;
+  save(loadThreads().map((t) => (t.id === id ? { ...t, title: name, customTitle: true } : t)));
+}
+export function togglePin(id: string) {
+  save(loadThreads().map((t) => (t.id === id ? { ...t, pinned: !t.pinned } : t)));
 }
 export function deleteThread(id: string) { save(loadThreads().filter((t) => t.id !== id)); }
 

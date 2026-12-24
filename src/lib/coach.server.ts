@@ -3,6 +3,7 @@ import { convertToModelMessages, streamText, tool, stepCountIs, type UIMessage }
 import { z } from "zod";
 import { findCoachPlayers, searchCoachPlayers } from "./coach-knowledge.server";
 import { compareCards } from "./coach-compare";
+import { DEFAULT_COACH_MODELS } from "./coach-models";
 import { searchGuides } from "./guides.server";
 import { readTacticsGuide } from "./tactics.server";
 import { coachSourceSignal, fetchCoachModel } from "./coach-request";
@@ -10,7 +11,7 @@ import { createCoachFetch, type CoachRoute } from "./coach-fetch";
 
 // Tried in order: if the first is busy or unavailable the coach falls back to the next.
 // Override without code changes by setting COACH_MODELS (comma-separated) in Secrets, e.g. "gemini-3.1-pro-preview,gemini-3.5-flash".
-const DEFAULT_MODELS = ["gemini-3.5-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
+const DEFAULT_MODELS = DEFAULT_COACH_MODELS;
 const GOOGLE_URL = "https://generativelanguage.googleapis.com/v1beta";
 const splitList = (v?: string) => (v ?? "").split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/udc_google_gemini_api/v1beta";

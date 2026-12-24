@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { checkKey, loadKeys, saveKeys, type KeyStatus } from "@/lib/coach-keys";
+import { CoachDiagnose } from "./CoachDiagnose";
 
 type Row = { value: string; status: KeyStatus | "checking" | "idle" };
 
@@ -81,6 +82,7 @@ export function CoachKeys() {
         <Button className="w-full bg-gradient-primary font-bold text-primary-foreground shadow-glow hover:opacity-90" disabled={saving} onClick={() => void save()}>
           {saving ? <><LoaderCircle className="animate-spin" /> بفحص المفاتيح...</> : saved ? <><Check /> اتحفظ ✓</> : "حفظ وفحص"}
         </Button>
+        <CoachDiagnose className="w-full" />
       </DialogContent>
     </Dialog>
   );
