@@ -26,7 +26,35 @@ const BRANCH_META: Record<BranchKey, { ar: string; en: string; icon: string }> =
 };
 
 const CORE_SKILL_ICONS: Record<string, string> = {
+  "advance-forward": "/icons/skills/advance-forward.png",
+  "attacking-midfielder": "/icons/skills/attacking-midfielder.png",
+  "ball-playing-defender": "/icons/skills/ball-playing-defender.png",
+  "box-to-box": "/icons/skills/box-to-box.png",
+  "central-midfielder": "/icons/skills/central-midfielder.png",
+  "centre-back": "/icons/skills/centre-back.png",
+  "complete-fullback": "/icons/skills/complete-fullback.png",
+  "deep-lying-playmaker": "/icons/skills/deep-lying-playmaker.png",
+  "defender": "/icons/skills/defender.png",
+  "defensive-midfielder": "/icons/skills/defensive-midfielder.png",
   "false-nine": "/icons/skills/false-nine.png",
+  "falseback": "/icons/skills/falseback.png",
+  "fullback": "/icons/skills/fullback.png",
+  "half-winger": "/icons/skills/half-winger.png",
+  "holding": "/icons/skills/holding.png",
+  "inverted-winger": "/icons/skills/inverted-winger.png",
+  "playmaker": "/icons/skills/playmaker.png",
+  "poacher": "/icons/skills/poacher.png",
+  "shadow-striker": "/icons/skills/shadow-striker.png",
+  "shot-stopper": "/icons/skills/shot-stopper.png",
+  "stopper": "/icons/skills/stopper.png",
+  "striker": "/icons/skills/striker.png",
+  "sweeper-keeper": "/icons/skills/sweeper-keeper.png",
+  "target-forward": "/icons/skills/target-forward.png",
+  "traditional-winger": "/icons/skills/traditional-winger.png",
+  "wide-midfielder": "/icons/skills/wide-midfielder.png",
+  "wide-playmaker": "/icons/skills/wide-playmaker.png",
+  "wingback": "/icons/skills/wingback.png",
+  "winger": "/icons/skills/winger.png",
 };
 
 const BRANCH_KEYS = Object.keys(BRANCH_STATS) as BranchKey[];
