@@ -9,6 +9,7 @@ import {
   type BranchKey, type Level, type Mode, type StatNote,
 } from "@/lib/mode-rating";
 import { getPeers } from "@/lib/fc.functions";
+import { coreSkillBonuses, getCoreSkillById, getCoreSkillBySetId, getCoreSkillsForPosition } from "@/lib/core-skills";
 import { AskCoachButton } from "./AskCoachButton";
 
 const MODE_META: Record<Mode, { name: string; icon: LucideIcon; hue: number }> = {
@@ -86,6 +87,14 @@ export function PlayerAnalysis({ player }: { player: Player }) {
   const [skillMode, setSkillMode] = useState<SkillMode>("auto");
   const [manual, setManual] = useState<BranchKey[]>([]);
   const [expanded, setExpanded] = useState<BranchKey[]>([]);
+  const mappedCore = useMemo(() => getCoreSkillBySetId(player.skillPointSetId), [player.skillPointSetId]);
+  const positionCores = useMemo(() => getCoreSkillsForPosition(player.position), [player.position]);
+  const [selectedCoreId, setSelectedCoreId] = useState<string>("");
+  const [coreLevel, setCoreLevel] = useState<1 | 2>(2);
+  const selectedCore = useMemo(
+    () => (selectedCoreId ? getCoreSkillById(selectedCoreId) : mappedCore),
+    [selectedCoreId, mappedCore],
+  );
   const advice = useMemo(() => adviseBranches(player, rank), [player, rank]);
   const slots = branchSlots(rank);
 
@@ -114,7 +123,17 @@ export function PlayerAnalysis({ player }: { player: Player }) {
     return others.length >= 5 ? own.map((v, i) => rankAmong(v, others.map((x) => x.scores[i] ?? 0))) : null;
   }, [own, peers, player]);
   const addKey = picks.join(",");
-  const after = useMemo(() => rateModes(player, branchBonuses(picks)), [player, addKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const coreKey = selectedCore && skillMode !== "off" ? `${selectedCore.id}:${coreLevel}` : "none";
+  const combinedBonuses = useMemo(() => {
+    const out: Record<string, number> = { ...branchBonuses(picks) };
+    if (selectedCore && skillMode !== "off") {
+      for (const [stat, val] of Object.entries(coreSkillBonuses(selectedCore, coreLevel))) {
+        out[stat] = (out[stat] ?? 0) + val;
+      }
+    }
+    return out;
+  }, [addKey, coreKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const after = useMemo(() => rateModes(player, combinedBonuses), [player, combinedBonuses]);
   if (!before || !after) return null;
 
   const branchLabel = (k: BranchKey) => (ar ? BRANCH_META[k].ar : BRANCH_META[k].en);
@@ -318,14 +337,121 @@ export function PlayerAnalysis({ player }: { player: Player }) {
             </div>
           )}
 
-          <details className="rounded-2xl border border-border/70 bg-background/40 p-3 text-xs text-muted-foreground">
-            <summary className="cursor-pointer font-semibold text-foreground">{ar ? "المهارة الأساسية (Core)" : "Core skill"}</summary>
-            <p className="mt-2 leading-6">
-              {ar
-                ? `أول نقطتين بتروح للمهارة الأساسية اللي بتبقى خاصة بالكارت (مستوى 1 يزوّد 10 ومستوى 2 يزوّد 20 على 8 طاقات)، ولازم توصل مستوى 2 عشان تفتح الفروع. الطاقات دي بتختلف من كارت لكارت وماعندناش مصدرها، فمش داخلة في الأرقام فوق. وكل فرع بعدها بيزوّد 4 طاقات بـ ${BRANCH_BONUS}.`
-                : `The first two points go to the card's own core skill (level 1 adds 10 and level 2 adds 20 to eight attributes); it must reach level 2 to unlock branches. Those attributes differ per card and we do not have a source for them, so they are not in the scores above. Each branch then adds ${BRANCH_BONUS} to four attributes.`}
-            </p>
-          </details>
+          <div className="space-y-3 rounded-2xl border border-border/70 bg-background/40 p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="grid size-7 place-items-center rounded-lg bg-accent/15 text-accent"><Gem className="size-4" /></span>
+              <span className="text-sm font-bold text-foreground">{ar ? "المهارة الأساسية (Core Skill)" : "Core Skill"}</span>
+              {selectedCore && (
+                <div className="ms-auto flex gap-1" role="tablist" aria-label="Core skill level">
+                  {([1, 2] as const).map((lv) => (
+                    <button
+                      key={lv}
+                      type="button"
+                      role="tab"
+                      aria-selected={coreLevel === lv}
+                      onClick={() => setCoreLevel(lv)}
+                      className={cn(
+                        "rounded-full px-2.5 py-0.5 text-[11px] font-bold transition",
+                        coreLevel === lv ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground hover:text-foreground",
+                      )}
+                      dir="ltr"
+                    >
+                      Lv.{lv} +{lv === 1 ? selectedCore.lv1Bonus : selectedCore.lv2Bonus}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {positionCores.length > 0 && (
+              <div className="flex flex-wrap gap-1.5" dir="ltr">
+                {!mappedCore && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCoreId("")}
+                    className={cn(
+                      "rounded-full border px-2.5 py-1 text-[11px] font-semibold transition",
+                      !selectedCore ? "border-accent bg-accent/15 text-accent" : "border-border bg-muted/50 text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {ar ? "بدون" : "None"}
+                  </button>
+                )}
+                {positionCores.map((skill) => {
+                  const active = selectedCore?.id === skill.id;
+                  return (
+                    <button
+                      key={skill.id}
+                      type="button"
+                      onClick={() => setSelectedCoreId(active && skill.id !== mappedCore?.id ? "" : skill.id)}
+                      className={cn(
+                        "rounded-full border px-2.5 py-1 text-[11px] font-semibold transition",
+                        active ? "border-accent bg-accent/15 text-accent" : "border-border bg-muted/50 text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {skill.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {selectedCore ? (
+              <div className="space-y-2 border-t border-border/60 pt-2" dir="ltr">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span className="font-semibold text-foreground">
+                    {selectedCore.name} <span className="text-muted-foreground">· {selectedCore.bestFit}</span>
+                  </span>
+                  <span className="font-bold text-accent">
+                    Lv.1 +{selectedCore.lv1Bonus} · Lv.2 +{selectedCore.lv2Bonus}
+                  </span>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {selectedCore.stats.map((s) => {
+                    const bonus = coreLevel === 1 ? selectedCore.lv1Bonus : selectedCore.lv2Bonus;
+                    const base = player.attributes?.[s];
+                    const afterVal = typeof base === "number" ? base + bonus : null;
+                    const scale = Math.max(160, afterVal ?? 160);
+                    const coreOnly = selectedCore.coreOnlyStats.includes(s);
+                    return (
+                      <div key={s} className="space-y-1 text-[11px]">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className={cn("inline-flex items-center gap-1", coreOnly ? "text-accent" : "text-muted-foreground")}>
+                            {coreOnly && <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />}
+                            {statName(s)}
+                          </span>
+                          <span className="font-bold">
+                            {typeof base === "number" && afterVal != null ? (
+                              <>{base} <span className="text-muted-foreground">→</span> <span className="text-accent">{afterVal}</span></>
+                            ) : (
+                              <span className="text-accent">+{bonus}</span>
+                            )}
+                          </span>
+                        </div>
+                        {typeof base === "number" && afterVal != null && (
+                          <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                            <div className="absolute inset-y-0 left-0 rounded-full bg-gradient-primary transition-all duration-500" style={{ width: `${Math.min(100, (afterVal / scale) * 100)}%` }} />
+                            <div className="absolute inset-y-0 left-0 rounded-full bg-foreground/25" style={{ width: `${Math.min(100, (base / scale) * 100)}%` }} />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                {selectedCore.coreOnlyStats.length > 0 && (
+                  <p className="text-[10px] text-muted-foreground">
+                    {ar ? "• نقطة ذهبية = طاقة بيزودها الـ Core Skill بس (مش الفرع)." : "• Gold dot = raised by the Core Skill only (not the branch)."}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="text-xs leading-6 text-muted-foreground">
+                {ar
+                  ? `اختر الـ Core Skill بتاعة الكارت من الأزرار فوق عشان تشوف الزيادات الدقيقة (+7/+14 أو +10/+20) وتأثيرها على التقييم.${player.skillPointSetId != null ? ` (Set ID: ${player.skillPointSetId})` : ""}`
+                  : `Pick this card's Core Skill above to apply its exact stat boosts (+7/+14 or +10/+20) to the ratings.${player.skillPointSetId != null ? ` (Set ID: ${player.skillPointSetId})` : ""}`}
+              </p>
+            )}
+          </div>
         </div>
       ) : (
         <p className="text-xs text-muted-foreground">{ar ? "ترتيب الـ Skill Points مش متاح للحراس لسه." : "Skill-point advice is not available for goalkeepers yet."}</p>

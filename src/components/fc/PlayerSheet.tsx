@@ -105,7 +105,7 @@ export function PlayerSheet({ player, onClose }: { player: Player | null; onClos
                 ? <StatBars stats={up.stats} position={player.position} compareTo={rank || training ? base : undefined} />
                 : <p className="rounded-xl border border-dashed border-border p-3 text-sm text-muted-foreground">{lang === "ar" ? "المصدر مبعتش طاقات للاعب ده." : "The source did not send stats for this player."}</p>}
             </div>
-            <PlayerAnalysis key={player.id} player={player} />
+            <PlayerAnalysis key={player.id} player={detail?.skillPointSetId != null ? { ...player, skillPointSetId: detail.skillPointSetId } : player} />
             <div className="grid grid-cols-2 gap-2 text-sm">
               <Info k="Club" v={player.club} /><Info k="Nation" v={player.nation} />
               <Info k="Skill / WF" v={`${player.skillMove ?? "-"}★ / ${player.weakFoot ?? "-"}★${detail?.skillMoveName ? ` · ${detail.skillMoveName}` : ""}`} />
