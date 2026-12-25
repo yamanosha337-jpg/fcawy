@@ -15,8 +15,11 @@ describe("playstyleIconCandidates", () => {
     expect(playstyleIconCandidates("PLAYSTYLE_X_2").length).toBeGreaterThan(3);
   });
 
-  it("puts a hand-added local icon first", () => {
-    expect(playstyleIconCandidates("PLAYSTYLE_AERIAL_DEFENSE_1", "https://cdn/x_1.png")[0]).toBe("/playstyles/precision-header.png");
+  it("prefers the API icon and falls back to a hand-added local icon", () => {
+    const withApi = playstyleIconCandidates("PLAYSTYLE_AERIAL_DEFENSE_1", "https://cdn/x_1.png");
+    expect(withApi[0]).toBe("https://cdn/x_1.png");
+    expect(withApi).toContain("/playstyles/precision-header.png");
+    expect(playstyleIconCandidates("PLAYSTYLE_AERIAL_DEFENSE_1")[0]).toBe("/playstyles/precision-header.png");
   });
 
   it("uses the in-game name and level marks", () => {

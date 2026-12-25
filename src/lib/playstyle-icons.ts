@@ -50,13 +50,13 @@ export function playstyleIconCandidates(id: string, apiIcon?: string | null): st
   const base = stripLevel(id);
   const out: string[] = [];
   const local = LOCAL_PLAYSTYLE_ICONS[id] ?? LOCAL_PLAYSTYLE_ICONS[base];
-  if (local) out.push(local);
   if (apiIcon) {
     out.push(apiIcon);
     for (const size of ["128", "64"]) out.push(apiIcon.replace("_256_", `_${size}_`));
     const m = /^(.*)_[0-3](\.png)$/.exec(apiIcon);
     if (m) for (const level of [0, 1, 2, 3]) out.push(`${m[1]}_${level}${m[2]}`);
   }
+  if (local) out.push(local);
   for (const name of [id, `${base}_0`, `${base}_1`, `${base}_2`, `${base}_3`, base]) out.push(`${CDN}/playstyle_256_${name}.png`);
   return [...new Set(out)].slice(0, 12);
 }

@@ -17,13 +17,41 @@ export function squadOvr(starters: SquadSlot[], bench: SquadSlot[], badges: numb
 export const MAX_RANK = 5;
 export const MAX_TRAINING = 30;
 
-/** Approximate upgrade: each rank = +1 OVR & +2 face stats, every 6 training levels = +1 OVR, each level +1 face stat. */
-export function upgradePlayer(baseOvr: number, stats: number[], rank: number, training: number) {
+/**
+ * Verified per-position Training 0 -> 30 face stat boosts (RenderZ Base vs Training 30, without Rank/Skill Points).
+ * Outfielders order: [PAC, SHO, PAS, DRI, DEF, PHY]
+ * Goalkeepers order: [DIV, HAN, KIC, REF, SPD/PHY, POS]
+ */
+export const TRAINING_MAX_BOOSTS: Record<string, readonly number[]> = {
+  ST: [36, 29, 17, 27, 10, 32],
+  CF: [36, 29, 17, 27, 10, 32],
+  LW: [36, 28, 25, 33, 8, 16],
+  RW: [36, 28, 25, 33, 8, 16],
+  LM: [36, 20, 30, 33, 14, 9],
+  RM: [36, 20, 30, 33, 14, 9],
+  CAM: [24, 26, 28, 33, 9, 13],
+  CM: [24, 21, 32, 30, 21, 12],
+  CDM: [21, 12, 26, 26, 33, 28],
+  LB: [36, 11, 24, 30, 29, 19],
+  RB: [36, 11, 24, 30, 29, 19],
+  LWB: [36, 11, 24, 30, 29, 19],
+  RWB: [36, 11, 24, 30, 29, 19],
+  CB: [21, 12, 17, 24, 36, 32],
+  GK: [36, 36, 36, 36, 33, 36],
+};
+
+/**
+ * Rank Up increases OVR (+1 per rank, up to 5) and grants Skill Points (handled in PlayerAnalysis).
+ * Training (0..30) scales each of the 6 face stats by position and does NOT increase OVR.
+ */
+export function upgradePlayer(baseOvr: number, stats: number[], rank: number, training: number, position?: string) {
   const r = Math.min(Math.max(rank, 0), MAX_RANK);
   const tr = Math.min(Math.max(training, 0), MAX_TRAINING);
+  const pos = (position ?? "").toUpperCase();
+  const boosts = TRAINING_MAX_BOOSTS[pos] ?? [];
   return {
-    ovr: baseOvr + r + Math.floor(tr / 6),
-    stats: stats.map((s) => s + r * 2 + tr),
+    ovr: baseOvr + r,
+    stats: stats.map((s, i) => s + Math.round(((boosts[i] ?? 0) * tr) / MAX_TRAINING)),
   };
 }
 

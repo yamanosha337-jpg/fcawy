@@ -36,7 +36,7 @@ export function PlayerSheet({ player, onClose }: { player: Player | null; onClos
   });
   if (!player) return null;
   const base = faceStats(player);
-  const up = upgradePlayer(player.ovr, base, rank, training);
+  const up = upgradePlayer(player.ovr, base, rank, training, player.position);
   const inCompare = compare.some((p) => p.id === player.id);
 
   return (
@@ -47,7 +47,7 @@ export function PlayerSheet({ player, onClose }: { player: Player | null; onClos
         </SheetHeader>
         <div className="mx-auto grid max-w-3xl grid-cols-1 gap-6 px-4 pb-8 md:grid-cols-[220px_1fr]">
           <div className="relative rounded-2xl bg-gradient-card p-3">
-            <PlayerArtwork player={player} ovr={up.ovr} />
+            <PlayerArtwork player={detail?.playstyleIcons?.length ? { ...player, playstyleIcons: detail.playstyleIcons } : player} ovr={up.ovr} />
             <div className="mt-2 flex flex-wrap justify-center gap-1">
               <Badge variant="secondary">{programLabel(player.program)}</Badge>
               {player.altPositions?.map((a) => <Badge key={a} variant="outline">{a}</Badge>)}

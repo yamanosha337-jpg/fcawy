@@ -73,6 +73,8 @@ export const getPeers = createServerFn({ method: "GET" })
 export interface PlayerDetail {
   traitNames: string[];
   playstyleNames: string[];
+  playstyleIcons: string[];
+  skillPointSetId: number | null;
   skillMoveName: string | null;
   celebrationName: string | null;
 }
@@ -94,6 +96,8 @@ export const getPlayerDetail = createServerFn({ method: "GET" })
         value = {
           traitNames: strings(p.traitNames),
           playstyleNames: strings(p.playstyleNames),
+          playstyleIcons: strings(p.playstyleIcons),
+          skillPointSetId: typeof p.skillPointSetId === "number" && Number.isFinite(p.skillPointSetId) ? p.skillPointSetId : null,
           skillMoveName: typeof p.skillMoveName === "string" ? p.skillMoveName : null,
           celebrationName: typeof p.celebrationName === "string" ? p.celebrationName : null,
         };

@@ -88,7 +88,7 @@ ${String(body.memory).slice(0, 8000)}` : ""}`;
     providerOptions: { google: { thinkingConfig: { thinkingLevel: (process.env['COACH_THINKING'] ?? (detailed ? "medium" : "low")) as "minimal" | "low" | "medium" | "high" } } },
     maxRetries: 0,
     maxOutputTokens: 3000,
-    timeout: { totalMs: 44_000, stepMs: 25_000 },
+    timeout: { totalMs: 80_000, stepMs: 40_000 },
     tools: {
       findPlayers: tool({
         description: "Find verified cards by main position, required alternative position and maximum shards budget in one search. Returns stats and prices; use these directly for recommendations without repeating name searches.",

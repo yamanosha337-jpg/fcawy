@@ -28,6 +28,14 @@ export const TACTICS_SOURCES: TacticsSource[] = [
     keywords: ["new modes", "upcoming modes", "game modes", "new game mode"] },
   { id: "kahn-gk", title: "FC Mobile Forum: Kahn vs Cech vs Courtois", url: "https://fcmobileforum.com/blog/kahn-vs-cech-vs-courtois-is-the-latest-kahn-gk-worth-62k-shards",
     keywords: ["kahn", "cech", "courtois", "goalkeeper", "gk", "keeper"] },
+  { id: "labo-division-rivals", title: "FC Mobile LABO: Division Rivals guide", url: "https://fcm-labo.com/fc-mobile/game-modes/division-rivals/",
+    keywords: ["division rivals", "divisions", "fc champion", "vsa", "h2h", "manager mode", "rewards", "promotion", "stars"] },
+  { id: "labo-training-levels", title: "FC Mobile LABO: Training levels guide", url: "https://fcm-labo.com/fc-mobile/training/training-levels/",
+    keywords: ["training", "training level", "training levels", "level 30", "xp", "rank"] },
+  { id: "labo-skill-points", title: "FC Mobile LABO: Skill points guide", url: "https://fcm-labo.com/fc-mobile/training/skill-points/",
+    keywords: ["skill points", "skill point", "rank up", "rankup", "core skill", "branch", "branches"] },
+  { id: "fcm-playstyles", title: "FCM Database: PlayStyles guide", url: "https://fcmdatabase.com/playstyles",
+    keywords: ["playstyle", "playstyles", "play style", "play styles", "playstyle+", "traits"] },
 ];
 
 /** Best matching pages for a topic, strongest match first. Empty when nothing matches. */

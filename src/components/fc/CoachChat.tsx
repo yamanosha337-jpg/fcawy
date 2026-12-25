@@ -377,7 +377,7 @@ function CoachChat({ threadId, onSaved, onOpenHistory }: { threadId: string; onS
   useEffect(() => {
     if (wasBusy.current && !busy && !error && !stalledRef.current) {
       const last = messages.at(-1);
-      const answered = last?.role === "assistant" && (messageText(last).length > 0 || last.parts.some((p) => p.type.startsWith("tool-")));
+      const answered = last?.role === "assistant" && messageText(last).length > 0;
       if (!answered) setEmptyReply(true);
     }
     wasBusy.current = busy;

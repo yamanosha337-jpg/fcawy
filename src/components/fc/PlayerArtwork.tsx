@@ -72,11 +72,10 @@ export function PlayerArtwork({ player, ovr, className }: { player: Player; ovr?
 export function PlayerPlaystyles({ player, names }: { player: Player; names?: string[] | undefined }) {
   const styles = playstyleList(player);
   if (!styles.length) return null;
-  const raw: unknown[] = Array.isArray(player.playstyles) ? player.playstyles : [];
   return (
     <ul aria-label="PlayStyles" className="flex flex-wrap justify-center gap-1">
-      {styles.map((style) => {
-        const given = names?.[raw.indexOf(style)];
+      {styles.map((style, index) => {
+        const given = names?.[index];
         const level = /_([123])$/.exec(style)?.[1];
         const label = given ? `${given}${level === "2" ? "+" : level === "3" ? "++" : ""}` : playstyleName(style);
         return (

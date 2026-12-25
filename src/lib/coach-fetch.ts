@@ -54,8 +54,9 @@ export function createCoachFetch(opts: CoachFetchOptions) {
         const pair = `${route.key}|${model}`;
         if (isCool(pair) && routeList.length > 1) continue;
 
-        for (let retry = 0; retry < 3; retry++) {
-          if (opts.signal.aborted) throw opts.signal.reason ?? new DOMException("Aborted", "AbortError");
+        const combinedSignal = init?.signal ? AbortSignal.any([opts.signal, init.signal]) : opts.signal;
+        for (let retry = 0; retry < 2; retry++) {
+          if (combinedSignal.aborted) throw combinedSignal.reason ?? new DOMException("Aborted", "AbortError");
           if (++attempts > MAX_ATTEMPTS) return last ?? Promise.reject(lastError ?? new Error("Too many model attempts"));
 
           const headers = new Headers(init?.headers);
@@ -72,13 +73,13 @@ export function createCoachFetch(opts: CoachFetchOptions) {
           let res: Response;
           try {
             log("Coach model request", model || "(default)", route.direct ? `key ${fingerprint(route.key)}` : "project connection", `try ${retry + 1}`);
-            res = await opts.doFetch(target, { ...init, headers, signal: opts.signal });
+            res = await opts.doFetch(target, { ...init, headers, signal: combinedSignal });
           } catch (error) {
             lastError = error;
             log("Coach model connection failed", error instanceof Error ? error.name : "unknown");
-            if (opts.signal.aborted) throw error;
+            if (opts.signal.aborted || init?.signal?.aborted) throw error;
             // A model that took too long to start answering is not retried; the next model gets the time instead.
-            if (error instanceof Error && error.name === "TimeoutError") { cool(`model:${model}`, 60_000); tryNextModel = true; break; }
+            if ((error as { name?: string } | null)?.name === "TimeoutError") { cool(`model:${model}`, 60_000); tryNextModel = true; break; }
             if (retry < 1) { await sleep(700); continue; }
             cool(`model:${model}`, 20_000);
             tryNextModel = true;

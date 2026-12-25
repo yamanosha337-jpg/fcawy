@@ -23,10 +23,13 @@ describe("squad OVR", () => {
 });
 
 describe("max upgrade", () => {
-  it("shows all six estimated face stats at maximum rank and training", () => {
-    expect(upgradePlayer(115, [100, 101, 102, 103, 104, 105], 5, 30).stats).toEqual([140, 141, 142, 143, 144, 145]);
+  it("scales all six face stats by position at training 30 (without flat rank bonuses)", () => {
+    expect(upgradePlayer(115, [100, 100, 100, 100, 100, 100], 5, 30, "ST").stats).toEqual([136, 129, 117, 127, 110, 132]);
+    expect(upgradePlayer(115, [100, 100, 100, 100, 100, 100], 0, 30, "GK").stats).toEqual([136, 136, 136, 136, 133, 136]);
+    expect(upgradePlayer(115, [100, 100, 100, 100, 100, 100], 5, 15, "CB").stats).toEqual([111, 106, 109, 112, 118, 116]);
   });
-  it("max rank and training add 10 OVR", () => {
-    expect(upgradePlayer(115, [100], 5, 30).ovr).toBe(125);
+  it("only rank up increases OVR (+5 at max rank, 0 from training)", () => {
+    expect(upgradePlayer(115, [100], 5, 30, "ST").ovr).toBe(120);
+    expect(upgradePlayer(115, [100], 0, 30, "ST").ovr).toBe(115);
   });
 });

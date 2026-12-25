@@ -28,8 +28,8 @@ const BRANCH_META: Record<BranchKey, { ar: string; en: string; icon: LucideIcon 
 const BRANCH_KEYS = Object.keys(BRANCH_STATS) as BranchKey[];
 type SkillMode = "auto" | "manual" | "off";
 
-const statName = (stat: string, ar: boolean) => (ar ? STAT_NAMES[stat]?.ar : STAT_NAMES[stat]?.en) ?? stat;
-const notes = (list: StatNote[], ar: boolean) => list.map((x) => `${statName(x.stat, ar)} ${x.value}`).join(" · ");
+const statName = (stat: string) => STAT_NAMES[stat]?.en ?? stat;
+const notes = (list: StatNote[]) => list.map((x) => `${statName(x.stat)} ${x.value}`);
 const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /** Counts from the last shown number to the new one, so a changed score glides instead of restarting. */
@@ -173,18 +173,28 @@ export function PlayerAnalysis({ player }: { player: Player }) {
         </p>
       )}
 
-      <details className="rounded-2xl border border-border/70 bg-background/40 p-3 text-sm">
-        <summary className="cursor-pointer font-semibold">{ar ? "ليه الأرقام دي؟" : "Why these numbers?"}</summary>
-        <div className="mt-3 space-y-3">
+      <div className="space-y-2.5 rounded-2xl border border-border/70 bg-background/40 p-3 text-sm">
+        <div className="font-semibold">{ar ? "ليه الأرقام دي؟" : "Why these numbers?"}</div>
+        <div className="space-y-2.5">
           {after.map((r) => (
-            <div key={r.mode}>
-              <div className="font-bold" dir="ltr">{MODE_META[r.mode].name}</div>
-              {r.strengths.length > 0 && <p className="text-muted-foreground"><span className="text-primary">{ar ? "قوته: " : "Strong: "}</span>{notes(r.strengths, ar)}</p>}
-              {r.cautions.length > 0 && <p className="text-muted-foreground"><span className="text-accent">{ar ? "ضعفه: " : "Weak: "}</span>{notes(r.cautions, ar)}</p>}
+            <div key={r.mode} className="space-y-1">
+              <div className="text-xs font-bold text-foreground" dir="ltr">{MODE_META[r.mode].name}</div>
+              <div className="flex flex-wrap gap-1.5" dir="ltr">
+                {notes(r.strengths).map((chip) => (
+                  <span key={`s-${chip}`} className="rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                    {chip}
+                  </span>
+                ))}
+                {notes(r.cautions).map((chip) => (
+                  <span key={`c-${chip}`} className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[11px] font-semibold text-accent">
+                    {chip}
+                  </span>
+                ))}
+              </div>
             </div>
           ))}
         </div>
-      </details>
+      </div>
 
       {advice && gains ? (
         <div className="space-y-4">
@@ -247,13 +257,24 @@ export function PlayerAnalysis({ player }: { player: Player }) {
                     </button>
                   </div>
                   {open && (
-                    <ul className="mt-2 space-y-1 border-t border-border/60 pt-2 text-[11px]">
+                    <ul className="mt-2 space-y-1.5 border-t border-border/60 pt-2 text-[11px]" dir="ltr">
                       {BRANCH_STATS[k].map((s) => {
                         const base = player.attributes?.[s];
+                        const maxVal = Math.max(150, typeof base === "number" ? base + BRANCH_BONUS : 150);
+                        const beforePct = typeof base === "number" ? Math.min(100, (base / maxVal) * 100) : 0;
+                        const afterPct = typeof base === "number" ? Math.min(100, ((base + BRANCH_BONUS) / maxVal) * 100) : 0;
                         return (
-                          <li key={s} className="flex items-center justify-between gap-2">
-                            <span className="text-muted-foreground">{statName(s, ar)}</span>
-                            <span className="font-bold" dir="ltr">{typeof base === "number" ? <>{base} <span className="text-muted-foreground">→</span> <span className="text-primary">{base + BRANCH_BONUS}</span></> : <span className="text-primary">+{BRANCH_BONUS}</span>}</span>
+                          <li key={s} className="space-y-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-muted-foreground">{statName(s)}</span>
+                              <span className="font-bold">{typeof base === "number" ? <>{base} <span className="text-muted-foreground">→</span> <span className="text-primary">{base + BRANCH_BONUS}</span></> : <span className="text-primary">+{BRANCH_BONUS}</span>}</span>
+                            </div>
+                            {typeof base === "number" && (
+                              <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                                <div className="absolute inset-y-0 left-0 rounded-full bg-gradient-primary transition-all duration-500" style={{ width: `${on ? afterPct : beforePct}%` }} />
+                                <div className="absolute inset-y-0 left-0 rounded-full bg-foreground/25 transition-all duration-300" style={{ width: `${beforePct}%` }} />
+                              </div>
+                            )}
                           </li>
                         );
                       })}
@@ -263,6 +284,39 @@ export function PlayerAnalysis({ player }: { player: Player }) {
               );
             })}
           </div>
+
+          {picks.length > 0 && (
+            <div className="space-y-2 rounded-2xl border border-border/70 bg-background/40 p-3" dir="ltr">
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <span>{ar ? "تأثير الفروع المختارة (قبل ← بعد)" : "Selected branch boosts (Before → After)"}</span>
+                <span className="text-primary">+{BRANCH_BONUS}</span>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {picks.flatMap((k) =>
+                  BRANCH_STATS[k].map((s) => {
+                    const base = player.attributes?.[s];
+                    if (typeof base !== "number") return null;
+                    const afterVal = base + BRANCH_BONUS;
+                    const scale = Math.max(160, afterVal);
+                    return (
+                      <div key={`${k}-${s}`} className="space-y-1 text-[11px]">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-muted-foreground">{statName(s)}</span>
+                          <span className="font-bold">
+                            {base} <span className="text-muted-foreground">→</span> <span className="text-primary">{afterVal}</span>
+                          </span>
+                        </div>
+                        <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                          <div className="absolute inset-y-0 left-0 rounded-full bg-gradient-primary transition-all duration-500" style={{ width: `${Math.min(100, (afterVal / scale) * 100)}%` }} />
+                          <div className="absolute inset-y-0 left-0 rounded-full bg-foreground/25" style={{ width: `${Math.min(100, (base / scale) * 100)}%` }} />
+                        </div>
+                      </div>
+                    );
+                  }),
+                )}
+              </div>
+            </div>
+          )}
 
           <details className="rounded-2xl border border-border/70 bg-background/40 p-3 text-xs text-muted-foreground">
             <summary className="cursor-pointer font-semibold text-foreground">{ar ? "المهارة الأساسية (Core)" : "Core skill"}</summary>
@@ -309,7 +363,18 @@ function SkillPath({ picks, ar }: { picks: BranchKey[]; ar: boolean }) {
             </span>
             <span className="w-full truncate text-center text-[10px] font-semibold text-muted-foreground">{n.label}</span>
           </div>
-          {i < nodes.length - 1 && <span className="mt-5 h-0.5 w-3 shrink-0 bg-primary/50 sm:w-5" aria-hidden="true" />}
+          {i < nodes.length - 1 && (
+            <span
+              className="mt-5 h-0.5 w-3 shrink-0 rounded-full sm:w-5"
+              style={{
+                background: n.core
+                  ? "linear-gradient(90deg, var(--accent), var(--primary))"
+                  : "var(--primary)",
+                boxShadow: n.core ? "0 0 8px var(--accent)" : "0 0 8px var(--primary)",
+              }}
+              aria-hidden="true"
+            />
+          )}
         </div>
       ))}
     </div>

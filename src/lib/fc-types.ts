@@ -33,6 +33,7 @@ export interface Player {
   starSigningBuyPrice?: number | null;
   starSigningSellPrice?: number | null;
   playstyleIcons?: string[] | null;
+  skillPointSetId?: number | null;
   tradable?: number;
   playerImage?: string;
   cardArtBackgroundUrl?: string;
