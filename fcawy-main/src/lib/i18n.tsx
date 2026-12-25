@@ -34,7 +34,7 @@ const dict = {
   reset: { ar: "إعادة", en: "Reset" },
   rank: { ar: "الرانك", en: "Rank" },
   training: { ar: "مستوى التدريب", en: "Training level" },
-  approx: { ar: "الأرقام بعد الرانك والتدريب بمعادلة بسيطة (+2 لكل رانك، +1 لكل مستوى تدريب)، مش أرقام اللعبة بالظبط.", en: "Rank and training values use a simple formula (+2 per rank, +1 per training level), not the exact in-game numbers." },
+  approx: { ar: "الرانك بيزوّد الـ OVR فقط (+1 لكل رانك) ويفتح Skill Points. التدريب (0–30) بيزوّد كل طاقة حسب مركز اللاعب (معادلة RenderZ)، والـ Core Skills بتتحسب منفصلة في تحليل اللاعب.", en: "Rank Up only increases OVR (+1 per rank) and unlocks Skill Points. Training (0–30) scales each face stat by position (RenderZ formula); Core Skills are separate in Player Analysis." },
   pickTwo: { ar: "اختار لاعبين من صفحة اللاعبين واضغط قارن", en: "Pick players from the Players tab and tap Compare" },
   clear: { ar: "مسح", en: "Clear" },
   shards: { ar: "شاردز", en: "Shards" },
