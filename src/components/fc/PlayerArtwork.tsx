@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { Player } from "@/lib/fc-types";
 import { cn } from "@/lib/utils";
 import { playstyleIconCandidates, playstyleName } from "@/lib/playstyle-icons";
+import { getPlaystyleInfo, PLAYSTYLE_CATEGORY_LABELS } from "@/lib/playstyle-guide";
+import { useI18n } from "@/lib/i18n";
 
 export type PlaystyleEntry = { id: string; icon?: string };
 
@@ -70,18 +72,59 @@ export function PlayerArtwork({ player, ovr, className }: { player: Player; ovr?
 }
 
 export function PlayerPlaystyles({ player, names }: { player: Player; names?: string[] | undefined }) {
+  const { lang } = useI18n();
+  const ar = lang === "ar";
+  const [selected, setSelected] = useState<string | null>(null);
   const styles = playstyleList(player);
   if (!styles.length) return null;
+  const activeInfo = selected ? getPlaystyleInfo(selected) : undefined;
   return (
-    <ul aria-label="PlayStyles" className="flex flex-wrap justify-center gap-1">
-      {styles.map((style, index) => {
-        const given = names?.[index];
-        const level = /_([123])$/.exec(style)?.[1];
-        const label = given ? `${given}${level === "2" ? "+" : level === "3" ? "++" : ""}` : playstyleName(style);
-        return (
-          <li key={style} className="max-w-full rounded border border-accent/40 bg-accent/10 px-1.5 py-1 text-[10px] font-semibold uppercase text-accent">{label}</li>
-        );
-      })}
-    </ul>
+    <div className="space-y-2">
+      <ul aria-label="PlayStyles" className="flex flex-wrap justify-center gap-1">
+        {styles.map((style, index) => {
+          const given = names?.[index];
+          const level = /_([123])$/.exec(style)?.[1];
+          const label = given ? `${given}${level === "2" ? "+" : level === "3" ? "++" : ""}` : playstyleName(style);
+          const info = getPlaystyleInfo(style) ?? (given ? getPlaystyleInfo(given) : undefined);
+          const isOpen = selected === (info?.id ?? style);
+          const desc = info ? (ar ? info.descAr : info.descEn) : undefined;
+          return (
+            <li key={style} className="max-w-full">
+              {info ? (
+                <button
+                  type="button"
+                  title={desc}
+                  aria-expanded={isOpen}
+                  onClick={() => setSelected((cur) => (cur === info.id ? null : info.id))}
+                  className={cn(
+                    "max-w-full rounded border px-1.5 py-1 text-[10px] font-semibold uppercase transition",
+                    isOpen
+                      ? "border-accent bg-accent/25 text-accent shadow-sm"
+                      : "border-accent/40 bg-accent/10 text-accent hover:bg-accent/20",
+                  )}
+                >
+                  {label}
+                </button>
+              ) : (
+                <span className="inline-block max-w-full rounded border border-accent/40 bg-accent/10 px-1.5 py-1 text-[10px] font-semibold uppercase text-accent">
+                  {label}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {activeInfo && (
+        <div className="rounded-xl border border-accent/40 bg-background/70 p-2 text-center text-[11px] leading-5">
+          <div className="flex items-center justify-center gap-1.5 font-bold text-accent">
+            <span dir="ltr">{activeInfo.name}</span>
+            <span className="rounded bg-muted px-1.5 py-0.5 text-[9px] font-semibold text-muted-foreground">
+              {ar ? PLAYSTYLE_CATEGORY_LABELS[activeInfo.category].ar : PLAYSTYLE_CATEGORY_LABELS[activeInfo.category].en}
+            </span>
+          </div>
+          <p className="mt-1 text-muted-foreground">{ar ? activeInfo.descAr : activeInfo.descEn}</p>
+        </div>
+      )}
+    </div>
   );
 }

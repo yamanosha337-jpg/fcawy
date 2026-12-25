@@ -1,11 +1,16 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { UIMessage } from "ai";
 import { loadThreads, renameThread, saveThread, togglePin } from "./coach-history";
 
 const msg = (text: string): UIMessage => ({ id: text, role: "user", parts: [{ type: "text", text }] });
 
 describe("chat history", () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-25T12:00:00Z"));
+  });
+  afterEach(() => vi.useRealTimers());
 
   it("keeps a chosen name and the pin when the chat is saved again", () => {
     saveThread("a", [msg("first question")]);
@@ -19,6 +24,7 @@ describe("chat history", () => {
 
   it("lists pinned chats first and unpins on the second tap", () => {
     saveThread("old", [msg("old")]);
+    vi.advanceTimersByTime(10);
     saveThread("new", [msg("new")]);
     expect(loadThreads().map((t) => t.id)).toEqual(["new", "old"]);
     togglePin("old");
