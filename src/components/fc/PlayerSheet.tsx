@@ -1,25 +1,26 @@
 import type { ReactNode } from "react";
 import { ShardAmount, TradeStatus } from "./TradeBadges";
 import { faceStats } from "@/lib/face-stats";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getPlayerDetail } from "@/lib/fc.functions";
 import { Link } from "@tanstack/react-router";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import type { Player } from "@/lib/fc-types";
 import { programLabel } from "@/lib/fc-types";
 import { useI18n } from "@/lib/i18n";
 import { compareStore, useCompare } from "@/lib/compare-store";
 import { MAX_RANK, MAX_TRAINING, upgradePlayer } from "@/lib/ovr";
+import { rateModes } from "@/lib/mode-rating";
 import { cn } from "@/lib/utils";
 import { ArrowLeftRight, Zap } from "lucide-react";
 import { PlayerArtwork, PlayerPlaystyles } from "./PlayerArtwork";
 import { AskCoachButton } from "./AskCoachButton";
 import { PlayerAnalysis } from "./PlayerAnalysis";
 import { PlayerSnapshot } from "./PlayerSnapshot";
+import { CompactModeRatings } from "./CompactModeRatings";
 
 export { faceStats };
 
@@ -82,12 +83,24 @@ export function PlayerSheet({ player, onClose }: { player: Player | null; onClos
     setSkillBonuses(b);
   }, []);
 
-  if (!player) return null;
+  const playerWithDetail = useMemo(
+    () =>
+      player && detail?.skillPointSetId != null
+        ? { ...player, skillPointSetId: detail.skillPointSetId }
+        : player,
+    [player, detail?.skillPointSetId],
+  );
+  const beforeModes = useMemo(() => (playerWithDetail ? rateModes(playerWithDetail) : null), [playerWithDetail]);
+  const afterModes = useMemo(
+    () => (playerWithDetail ? rateModes(playerWithDetail, skillBonuses) : null),
+    [playerWithDetail, skillBonuses],
+  );
+
+  if (!player || !playerWithDetail) return null;
   const base = faceStats(player);
   const up = upgradePlayer(player.ovr, base, rank, training, player.position);
   const inCompare = compare.some((p) => p.id === player.id);
   const isMaxed = rank === MAX_RANK && training === MAX_TRAINING;
-  const playerWithDetail = detail?.skillPointSetId != null ? { ...player, skillPointSetId: detail.skillPointSetId } : player;
 
   return (
     <Sheet open={!!player} onOpenChange={(o) => !o && handleClose()}>
@@ -97,7 +110,7 @@ export function PlayerSheet({ player, onClose }: { player: Player | null; onClos
         </SheetHeader>
 
         <div className="mx-auto max-w-4xl space-y-5 px-4 pb-8">
-          {/* Organized Hero Header */}
+          {/* Organized Hero Header matching reference layout */}
           <div className="grid grid-cols-1 gap-4 rounded-3xl border border-border bg-gradient-card p-4 shadow-lg md:grid-cols-[200px_1fr]">
             <div className="flex flex-col items-center">
               <div className="w-full max-w-[190px]">
@@ -174,6 +187,9 @@ export function PlayerSheet({ player, onClose }: { player: Player | null; onClos
                   <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">PlayStyles</div>
                   <PlayerPlaystyles player={player} names={detail?.playstyleNames} />
                 </div>
+
+                {/* Compact Animated Mode Ratings with real VSA/H2H/MM trophy icons */}
+                <CompactModeRatings after={afterModes} before={beforeModes} ar={ar} />
               </div>
 
               {/* Action Buttons */}
@@ -227,37 +243,16 @@ export function PlayerSheet({ player, onClose }: { player: Player | null; onClos
             </p>
           )}
 
-          {/* Mode Ratings + AI Path + Try Skill Points + Core Skill */}
+          {/* Skill Points + AI Path + Try Skill Points + Locked Core Skill */}
           <PlayerAnalysis key={player.id} player={playerWithDetail} onSkillBonusesChange={handleSkillBonusesChange} />
 
-          {/* Manual Upgrade Sliders & Market Info */}
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-4 rounded-2xl border border-border bg-card p-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-2xl">{t("upgrade")}</h3>
-                <div className="flex gap-2">
-                  <Button size="sm" variant="ghost" onClick={() => { setRank(0); setTraining(0); }}>{t("reset")}</Button>
-                  <Button size="sm" onClick={() => { setRank(MAX_RANK); setTraining(MAX_TRAINING); }}><Zap /> {t("maxOut")}</Button>
-                </div>
-              </div>
-              <div>
-                <div className="mb-2 flex justify-between text-sm"><span>{t("rank")}</span><b>{rank}/{MAX_RANK}</b></div>
-                <Slider aria-label={t("rank")} value={[rank]} max={MAX_RANK} step={1} onValueChange={(v) => setRank(v[0] ?? 0)} />
-              </div>
-              <div>
-                <div className="mb-2 flex justify-between text-sm"><span>{t("training")}</span><b>{training}/{MAX_TRAINING}</b></div>
-                <Slider aria-label={t("training")} value={[training]} max={MAX_TRAINING} step={1} onValueChange={(v) => setTraining(v[0] ?? 0)} />
-              </div>
-              <p className="text-xs text-muted-foreground">{t("approx")}</p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 self-start text-sm">
-              <Info k="Club" v={player.club} />
-              <Info k="Nation" v={player.nation} />
-              <Info k={t("starSigning")} v={player.starSigningBuyPrice ? <ShardAmount value={player.starSigningBuyPrice} /> : "—"} />
-              <Info k={ar ? "سعر بيع الشاردز" : "Shard sell value"} v={player.starSigningSellPrice ? <ShardAmount value={player.starSigningSellPrice} /> : "—"} />
-              <div className="col-span-2"><Info k="Market" v={<TradeStatus player={player} />} /></div>
-            </div>
+          {/* Compact Market & Club Info (bottom upgrade sliders removed since Rank 5 / LV.30 switch is above) */}
+          <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-5">
+            <Info k="Club" v={player.club} />
+            <Info k="Nation" v={player.nation} />
+            <Info k={t("starSigning")} v={player.starSigningBuyPrice ? <ShardAmount value={player.starSigningBuyPrice} /> : "—"} />
+            <Info k={ar ? "سعر بيع الشاردز" : "Shard sell value"} v={player.starSigningSellPrice ? <ShardAmount value={player.starSigningSellPrice} /> : "—"} />
+            <Info k="Market" v={<TradeStatus player={player} />} />
           </div>
         </div>
       </SheetContent>

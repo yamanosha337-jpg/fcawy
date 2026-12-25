@@ -6,6 +6,7 @@ interface StatGroup {
   short: string;
   label: string;
   index: number;
+  icon?: string;
   items: { key: string; label: string }[];
 }
 
@@ -14,6 +15,7 @@ const OUTFIELD_GROUPS: StatGroup[] = [
     short: "PAC",
     label: "Pace",
     index: 0,
+    icon: "/icons/skills/pace.png",
     items: [
       { key: "acceleration", label: "Acceleration" },
       { key: "sprintSpeed", label: "Sprint speed" },
@@ -263,7 +265,8 @@ export function PlayerSnapshot({
                     <span className="rounded-full bg-primary/20 px-1.5 py-0.5 text-[9px] font-extrabold text-primary">TOP</span>
                   )}
                 </div>
-                <div className="mt-1 flex items-baseline gap-1.5 font-display text-3xl leading-none">
+                <div className="mt-1 flex items-center gap-2 font-display text-3xl leading-none">
+                  {g.icon && <img src={g.icon} alt="" className="size-7 shrink-0 object-contain" />}
                   <span className={isTop ? "text-primary" : "text-foreground"}>{val}</span>
                   {delta !== 0 && (
                     <span className="font-sans text-xs font-bold text-success">{delta > 0 ? `+${delta}` : delta}</span>
