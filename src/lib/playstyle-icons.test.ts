@@ -15,11 +15,18 @@ describe("playstyleIconCandidates", () => {
     expect(playstyleIconCandidates("PLAYSTYLE_X_2").length).toBeGreaterThan(3);
   });
 
-  it("prefers the API icon and falls back to a hand-added local icon", () => {
+  it("prefers the API icon, then exact level-matched CDN alias, then local fallback", () => {
     const withApi = playstyleIconCandidates("PLAYSTYLE_AERIAL_DEFENSE_1", "https://cdn/x_1.png");
     expect(withApi[0]).toBe("https://cdn/x_1.png");
     expect(withApi).toContain("/playstyles/precision-header.png");
-    expect(playstyleIconCandidates("PLAYSTYLE_AERIAL_DEFENSE_1")[0]).toBe("/playstyles/precision-header.png");
+
+    const finesse2 = playstyleIconCandidates("PLAYSTYLE_FINESSE_SHOT_2");
+    expect(finesse2[0]).toBe("https://cdn.fcmobileforum.com/icons/playstyles/playstyle_256_PLAYSTYLE_POWER_FINESSE_2.png");
+    expect(finesse2).toContain("/playstyles/finesse-expert.png");
+
+    const aerial2 = playstyleIconCandidates("PLAYSTYLE_AERIAL_DEFENSE_2");
+    expect(aerial2[0]).toBe("https://cdn.fcmobileforum.com/icons/playstyles/playstyle_256_PLAYSTYLE_AERIAL_MASTER_2.png");
+    expect(aerial2).toContain("/playstyles/precision-header.png");
   });
 
   it("uses the in-game name and level marks", () => {

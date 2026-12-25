@@ -37,6 +37,12 @@ export const PLAYSTYLE_NAMES: Record<string, string> = {
 const CDN = "https://cdn.fcmobileforum.com/icons/playstyles";
 const stripLevel = (id: string) => id.replace(/_[0-3]$/, "");
 
+/** Internal API ids whose CDN filenames use a different slug (verified HTTP 200 for levels 1, 2, 3). */
+export const CDN_PLAYSTYLE_ALIASES: Record<string, string> = {
+  PLAYSTYLE_FINESSE_SHOT: "PLAYSTYLE_POWER_FINESSE",
+  PLAYSTYLE_AERIAL_DEFENSE: "PLAYSTYLE_AERIAL_MASTER",
+};
+
 /** Display name with + / ++ for levels 2 and 3. */
 export function playstyleName(id: string): string {
   const base = stripLevel(id);
@@ -48,15 +54,25 @@ export function playstyleName(id: string): string {
 /** Every URL worth trying for one playstyle icon, best guess first. */
 export function playstyleIconCandidates(id: string, apiIcon?: string | null): string[] {
   const base = stripLevel(id);
+  const level = /_([0-3])$/.exec(id)?.[1];
+  const cdnBase = CDN_PLAYSTYLE_ALIASES[base] ?? base;
+  const cdnId = level ? `${cdnBase}_${level}` : cdnBase;
   const out: string[] = [];
   const local = LOCAL_PLAYSTYLE_ICONS[id] ?? LOCAL_PLAYSTYLE_ICONS[base];
   if (apiIcon) {
     out.push(apiIcon);
     for (const size of ["128", "64"]) out.push(apiIcon.replace("_256_", `_${size}_`));
     const m = /^(.*)_[0-3](\.png)$/.exec(apiIcon);
-    if (m) for (const level of [0, 1, 2, 3]) out.push(`${m[1]}_${level}${m[2]}`);
+    if (m) for (const lv of [0, 1, 2, 3]) out.push(`${m[1]}_${lv}${m[2]}`);
+  }
+  for (const name of [cdnId, `${cdnBase}_0`, `${cdnBase}_1`, `${cdnBase}_2`, `${cdnBase}_3`, cdnBase]) {
+    out.push(`${CDN}/playstyle_256_${name}.png`);
   }
   if (local) out.push(local);
-  for (const name of [id, `${base}_0`, `${base}_1`, `${base}_2`, `${base}_3`, base]) out.push(`${CDN}/playstyle_256_${name}.png`);
-  return [...new Set(out)].slice(0, 12);
+  if (cdnBase !== base) {
+    for (const name of [id, `${base}_0`, `${base}_1`, `${base}_2`, `${base}_3`, base]) {
+      out.push(`${CDN}/playstyle_256_${name}.png`);
+    }
+  }
+  return [...new Set(out)].slice(0, 16);
 }
