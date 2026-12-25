@@ -3,11 +3,11 @@ import { coreSkillBonuses, getAllCoreSkills, getCoreSkillById, getCoreSkillsForP
 import { STAT_NAMES } from "./mode-rating";
 
 describe("core-skills", () => {
-  it("loads all 29 unique Core Skills with valid STAT_NAMES keys", () => {
+  it("loads all 31 unique Core Skills with valid STAT_NAMES keys", () => {
     const all = getAllCoreSkills();
-    expect(all).toHaveLength(29);
+    expect(all).toHaveLength(31);
     const ids = new Set(all.map((s) => s.id));
-    expect(ids.size).toBe(29);
+    expect(ids.size).toBe(31);
 
     for (const skill of all) {
       expect(skill.stats.length).toBe(skill.tier === "modern" ? (skill.positions.includes("GK") ? 7 : 8) : 3);
@@ -28,7 +28,7 @@ describe("core-skills", () => {
     expect(st[st.length - 1]?.tier).toBe("classic");
 
     const gk = getCoreSkillsForPosition("GK");
-    expect(gk.map((s) => s.id)).toEqual(["shot-stopper", "sweeper-keeper"]);
+    expect(gk.map((s) => s.id)).toEqual(["shot-stopper", "sweeper-keeper", "goal-keeper"]);
   });
 
   it("computes Lv.1 and Lv.2 bonuses accurately", () => {

@@ -1,5 +1,5 @@
 {
-  "source": "All_skill_core.zip (29 unique Core Skills transcribed from FC Tactic Rank Skill Library screenshots)",
+  "source": "All_skill_core.zip (29 Core Skills) + fcmobileforum.com skill-point definitions (complete-wide-midfielder, goal-keeper, and all 51 verified bySetId mappings 300-471)",
   "bySetId": {
     "300": "centre-back",
     "301": "centre-back",
@@ -28,6 +28,8 @@
     "371": "striker",
     "372": "striker",
     "373": "striker",
+    "380": "goal-keeper",
+    "381": "goal-keeper",
     "390": "defender",
     "391": "stopper",
     "392": "ball-playing-defender",
@@ -40,6 +42,7 @@
     "423": "half-winger",
     "424": "playmaker",
     "430": "wide-playmaker",
+    "431": "complete-wide-midfielder",
     "440": "shadow-striker",
     "451": "traditional-winger",
     "452": "inverted-winger",
@@ -220,6 +223,30 @@
       "bestFit": "Defensive Full-back"
     },
     {
+      "id": "complete-wide-midfielder",
+      "name": "Complete Wide Midfielder",
+      "positions": [
+        "LM",
+        "RM"
+      ],
+      "tier": "modern",
+      "lv1Bonus": 10,
+      "lv2Bonus": 20,
+      "stats": [
+        "acceleration",
+        "aggression",
+        "ballControl",
+        "crossing",
+        "dribbling",
+        "sprintSpeed",
+        "shortPassing",
+        "standingTackle"
+      ],
+      "coreOnlyStats": [],
+      "hasBranch": true,
+      "bestFit": "Wide Midfielder"
+    },
+    {
       "id": "deep-lying-playmaker",
       "name": "Deep Lying Playmaker",
       "positions": [
@@ -369,6 +396,24 @@
       "coreOnlyStats": [],
       "hasBranch": false,
       "bestFit": "Defensive Full-back"
+    },
+    {
+      "id": "goal-keeper",
+      "name": "Goal Keeper",
+      "positions": [
+        "GK"
+      ],
+      "tier": "classic",
+      "lv1Bonus": 7,
+      "lv2Bonus": 14,
+      "stats": [
+        "reactions",
+        "gkDiving",
+        "jumping"
+      ],
+      "coreOnlyStats": [],
+      "hasBranch": false,
+      "bestFit": "Shot Stopper"
     },
     {
       "id": "half-winger",
