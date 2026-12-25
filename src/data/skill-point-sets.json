@@ -1,29 +1,98 @@
 {
   "source": "All_skill_core.zip (29 unique Core Skills transcribed from FC Tactic Rank Skill Library screenshots)",
   "bySetId": {
-    "463": "false-nine"
+    "300": "centre-back",
+    "301": "centre-back",
+    "302": "centre-back",
+    "310": "fullback",
+    "311": "fullback",
+    "312": "fullback",
+    "320": "defensive-midfielder",
+    "321": "defensive-midfielder",
+    "322": "defensive-midfielder",
+    "330": "central-midfielder",
+    "331": "central-midfielder",
+    "332": "central-midfielder",
+    "333": "central-midfielder",
+    "334": "central-midfielder",
+    "340": "wide-midfielder",
+    "341": "wide-midfielder",
+    "342": "wide-midfielder",
+    "350": "attacking-midfielder",
+    "351": "attacking-midfielder",
+    "352": "attacking-midfielder",
+    "360": "winger",
+    "361": "winger",
+    "362": "winger",
+    "370": "striker",
+    "371": "striker",
+    "372": "striker",
+    "373": "striker",
+    "390": "defender",
+    "391": "stopper",
+    "392": "ball-playing-defender",
+    "400": "complete-fullback",
+    "401": "wingback",
+    "402": "falseback",
+    "410": "holding",
+    "411": "box-to-box",
+    "412": "deep-lying-playmaker",
+    "423": "half-winger",
+    "424": "playmaker",
+    "430": "wide-playmaker",
+    "440": "shadow-striker",
+    "451": "traditional-winger",
+    "452": "inverted-winger",
+    "460": "advance-forward",
+    "461": "poacher",
+    "462": "target-forward",
+    "463": "false-nine",
+    "470": "shot-stopper",
+    "471": "sweeper-keeper"
   },
   "coreSkills": [
     {
       "id": "advance-forward",
       "name": "Advance Forward",
-      "positions": ["ST", "CF"],
+      "positions": [
+        "ST",
+        "CF"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "sprintSpeed", "shotPower", "positioning", "dribbling", "finishing", "strength", "volleys"],
-      "coreOnlyStats": ["acceleration", "dribbling", "strength"],
+      "stats": [
+        "acceleration",
+        "sprintSpeed",
+        "shotPower",
+        "positioning",
+        "dribbling",
+        "finishing",
+        "strength",
+        "volleys"
+      ],
+      "coreOnlyStats": [
+        "acceleration",
+        "dribbling",
+        "strength"
+      ],
       "hasBranch": true,
       "bestFit": "Channel Runner"
     },
     {
       "id": "attacking-midfielder",
       "name": "Attacking Midfielder",
-      "positions": ["CAM"],
+      "positions": [
+        "CAM"
+      ],
       "tier": "classic",
       "lv1Bonus": 7,
       "lv2Bonus": 14,
-      "stats": ["shortPassing", "longShot", "positioning"],
+      "stats": [
+        "shortPassing",
+        "longShot",
+        "positioning"
+      ],
       "coreOnlyStats": [],
       "hasBranch": false,
       "bestFit": "Shadow Striker"
@@ -31,35 +100,72 @@
     {
       "id": "ball-playing-defender",
       "name": "Ball Playing Defender",
-      "positions": ["CB"],
+      "positions": [
+        "CB"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "dribbling", "sprintSpeed", "standingTackle", "awareness", "longPassing", "shortPassing", "vision"],
-      "coreOnlyStats": ["sprintSpeed", "longPassing", "shortPassing"],
+      "stats": [
+        "acceleration",
+        "dribbling",
+        "sprintSpeed",
+        "standingTackle",
+        "awareness",
+        "longPassing",
+        "shortPassing",
+        "vision"
+      ],
+      "coreOnlyStats": [
+        "sprintSpeed",
+        "longPassing",
+        "shortPassing"
+      ],
       "hasBranch": true,
       "bestFit": "Ball-playing CB"
     },
     {
       "id": "box-to-box",
       "name": "Box To Box",
-      "positions": ["CDM", "CM"],
+      "positions": [
+        "CDM",
+        "CM"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "ballControl", "shortPassing", "balance", "awareness", "sprintSpeed", "strength", "standingTackle"],
-      "coreOnlyStats": ["ballControl", "sprintSpeed"],
+      "stats": [
+        "acceleration",
+        "ballControl",
+        "shortPassing",
+        "balance",
+        "awareness",
+        "sprintSpeed",
+        "strength",
+        "standingTackle"
+      ],
+      "coreOnlyStats": [
+        "ballControl",
+        "sprintSpeed"
+      ],
       "hasBranch": true,
       "bestFit": "Anchor"
     },
     {
       "id": "central-midfielder",
       "name": "Central Midfielder",
-      "positions": ["CM", "CAM"],
+      "positions": [
+        "CM",
+        "CAM"
+      ],
       "tier": "classic",
       "lv1Bonus": 7,
       "lv2Bonus": 14,
-      "stats": ["crossing", "shortPassing", "longPassing"],
+      "stats": [
+        "crossing",
+        "shortPassing",
+        "longPassing"
+      ],
       "coreOnlyStats": [],
       "hasBranch": false,
       "bestFit": "Tempo Controller"
@@ -67,11 +173,18 @@
     {
       "id": "centre-back",
       "name": "Centre Back",
-      "positions": ["CB", "CDM"],
+      "positions": [
+        "CB",
+        "CDM"
+      ],
       "tier": "classic",
       "lv1Bonus": 7,
       "lv2Bonus": 14,
-      "stats": ["awareness", "standingTackle", "marking"],
+      "stats": [
+        "awareness",
+        "standingTackle",
+        "marking"
+      ],
       "coreOnlyStats": [],
       "hasBranch": false,
       "bestFit": "Anchor"
@@ -79,47 +192,102 @@
     {
       "id": "complete-fullback",
       "name": "Complete Fullback",
-      "positions": ["LB", "RB", "LWB", "RWB"],
+      "positions": [
+        "LB",
+        "RB",
+        "LWB",
+        "RWB"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "crossing", "strength", "standingTackle", "awareness", "sprintSpeed", "balance", "slidingTackle"],
-      "coreOnlyStats": ["acceleration", "crossing", "awareness"],
+      "stats": [
+        "acceleration",
+        "crossing",
+        "strength",
+        "standingTackle",
+        "awareness",
+        "sprintSpeed",
+        "balance",
+        "slidingTackle"
+      ],
+      "coreOnlyStats": [
+        "acceleration",
+        "crossing",
+        "awareness"
+      ],
       "hasBranch": true,
       "bestFit": "Defensive Full-back"
     },
     {
       "id": "deep-lying-playmaker",
       "name": "Deep Lying Playmaker",
-      "positions": ["CDM", "CM"],
+      "positions": [
+        "CDM",
+        "CM"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "ballControl", "sprintSpeed", "agility", "awareness", "longPassing", "shortPassing", "vision"],
-      "coreOnlyStats": ["acceleration", "agility", "awareness"],
+      "stats": [
+        "acceleration",
+        "ballControl",
+        "sprintSpeed",
+        "agility",
+        "awareness",
+        "longPassing",
+        "shortPassing",
+        "vision"
+      ],
+      "coreOnlyStats": [
+        "acceleration",
+        "agility",
+        "awareness"
+      ],
       "hasBranch": true,
       "bestFit": "Deep-lying Playmaker"
     },
     {
       "id": "defender",
       "name": "Defender",
-      "positions": ["CB"],
+      "positions": [
+        "CB"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "marking", "strength", "standingTackle", "headingAccuracy", "sprintSpeed", "jumping", "slidingTackle"],
-      "coreOnlyStats": ["acceleration", "jumping"],
+      "stats": [
+        "acceleration",
+        "marking",
+        "strength",
+        "standingTackle",
+        "headingAccuracy",
+        "sprintSpeed",
+        "jumping",
+        "slidingTackle"
+      ],
+      "coreOnlyStats": [
+        "acceleration",
+        "jumping"
+      ],
       "hasBranch": true,
       "bestFit": "Aerial Commander"
     },
     {
       "id": "defensive-midfielder",
       "name": "Defensive Midfielder",
-      "positions": ["CDM", "CM"],
+      "positions": [
+        "CDM",
+        "CM"
+      ],
       "tier": "classic",
       "lv1Bonus": 7,
       "lv2Bonus": 14,
-      "stats": ["awareness", "standingTackle", "ballControl"],
+      "stats": [
+        "awareness",
+        "standingTackle",
+        "ballControl"
+      ],
       "coreOnlyStats": [],
       "hasBranch": false,
       "bestFit": "Anchor"
@@ -127,35 +295,77 @@
     {
       "id": "false-nine",
       "name": "False Nine",
-      "positions": ["ST", "CF"],
+      "positions": [
+        "ST",
+        "CF"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "dribbling", "shortPassing", "agility", "ballControl", "sprintSpeed", "finishing", "vision"],
-      "coreOnlyStats": ["sprintSpeed", "finishing", "vision"],
+      "stats": [
+        "acceleration",
+        "dribbling",
+        "shortPassing",
+        "agility",
+        "ballControl",
+        "sprintSpeed",
+        "finishing",
+        "vision"
+      ],
+      "coreOnlyStats": [
+        "sprintSpeed",
+        "finishing",
+        "vision"
+      ],
       "hasBranch": true,
       "bestFit": "False 9"
     },
     {
       "id": "falseback",
       "name": "Falseback",
-      "positions": ["LB", "RB", "LWB", "RWB"],
+      "positions": [
+        "LB",
+        "RB",
+        "LWB",
+        "RWB"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "ballControl", "sprintSpeed", "standingTackle", "awareness", "longPassing", "shortPassing", "vision"],
-      "coreOnlyStats": ["acceleration", "longPassing"],
+      "stats": [
+        "acceleration",
+        "ballControl",
+        "sprintSpeed",
+        "standingTackle",
+        "awareness",
+        "longPassing",
+        "shortPassing",
+        "vision"
+      ],
+      "coreOnlyStats": [
+        "acceleration",
+        "longPassing"
+      ],
       "hasBranch": true,
       "bestFit": "Inverted Playmaker"
     },
     {
       "id": "fullback",
       "name": "Fullback",
-      "positions": ["LB", "RB", "LWB", "RWB"],
+      "positions": [
+        "LB",
+        "RB",
+        "LWB",
+        "RWB"
+      ],
       "tier": "classic",
       "lv1Bonus": 7,
       "lv2Bonus": 14,
-      "stats": ["awareness", "slidingTackle", "standingTackle"],
+      "stats": [
+        "awareness",
+        "slidingTackle",
+        "standingTackle"
+      ],
       "coreOnlyStats": [],
       "hasBranch": false,
       "bestFit": "Defensive Full-back"
@@ -163,107 +373,234 @@
     {
       "id": "half-winger",
       "name": "Half Winger",
-      "positions": ["CM", "CAM"],
+      "positions": [
+        "CM",
+        "CAM"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "dribbling", "shortPassing", "curve", "ballControl", "sprintSpeed", "agility", "vision"],
-      "coreOnlyStats": ["curve", "sprintSpeed", "agility"],
+      "stats": [
+        "acceleration",
+        "dribbling",
+        "shortPassing",
+        "curve",
+        "ballControl",
+        "sprintSpeed",
+        "agility",
+        "vision"
+      ],
+      "coreOnlyStats": [
+        "curve",
+        "sprintSpeed",
+        "agility"
+      ],
       "hasBranch": true,
       "bestFit": "Wide Playmaker"
     },
     {
       "id": "holding",
       "name": "Holding",
-      "positions": ["CDM", "CM"],
+      "positions": [
+        "CDM",
+        "CM"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "awareness", "sprintSpeed", "strength", "aggression", "marking", "shortPassing", "standingTackle"],
-      "coreOnlyStats": ["acceleration", "shortPassing"],
+      "stats": [
+        "acceleration",
+        "awareness",
+        "sprintSpeed",
+        "strength",
+        "aggression",
+        "marking",
+        "shortPassing",
+        "standingTackle"
+      ],
+      "coreOnlyStats": [
+        "acceleration",
+        "shortPassing"
+      ],
       "hasBranch": true,
       "bestFit": "Anchor"
     },
     {
       "id": "inverted-winger",
       "name": "Inverted Winger",
-      "positions": ["LW", "RW"],
+      "positions": [
+        "LW",
+        "RW"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "dribbling", "finishing", "agility", "ballControl", "sprintSpeed", "shotPower", "curve"],
-      "coreOnlyStats": ["acceleration", "shotPower"],
+      "stats": [
+        "acceleration",
+        "dribbling",
+        "finishing",
+        "agility",
+        "ballControl",
+        "sprintSpeed",
+        "shotPower",
+        "curve"
+      ],
+      "coreOnlyStats": [
+        "acceleration",
+        "shotPower"
+      ],
       "hasBranch": true,
       "bestFit": "Inverted Scorer"
     },
     {
       "id": "playmaker",
       "name": "Playmaker",
-      "positions": ["CM", "CAM"],
+      "positions": [
+        "CM",
+        "CAM"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "dribbling", "sprintSpeed", "curve", "ballControl", "longPassing", "shortPassing", "vision"],
-      "coreOnlyStats": ["acceleration", "dribbling", "curve"],
+      "stats": [
+        "acceleration",
+        "dribbling",
+        "sprintSpeed",
+        "curve",
+        "ballControl",
+        "longPassing",
+        "shortPassing",
+        "vision"
+      ],
+      "coreOnlyStats": [
+        "acceleration",
+        "dribbling",
+        "curve"
+      ],
       "hasBranch": true,
       "bestFit": "Central Creator"
     },
     {
       "id": "poacher",
       "name": "Poacher",
-      "positions": ["ST", "CF"],
+      "positions": [
+        "ST",
+        "CF"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "sprintSpeed", "positioning", "agility", "headingAccuracy", "finishing", "reactions", "volleys"],
-      "coreOnlyStats": ["sprintSpeed", "headingAccuracy"],
+      "stats": [
+        "acceleration",
+        "sprintSpeed",
+        "positioning",
+        "agility",
+        "headingAccuracy",
+        "finishing",
+        "reactions",
+        "volleys"
+      ],
+      "coreOnlyStats": [
+        "sprintSpeed",
+        "headingAccuracy"
+      ],
       "hasBranch": true,
       "bestFit": "Channel Runner"
     },
     {
       "id": "shadow-striker",
       "name": "Shadow Striker",
-      "positions": ["CAM", "ST", "CF"],
+      "positions": [
+        "CAM",
+        "ST",
+        "CF"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "sprintSpeed", "shotPower", "reactions", "ballControl", "finishing", "positioning", "curve"],
-      "coreOnlyStats": ["sprintSpeed", "ballControl"],
+      "stats": [
+        "acceleration",
+        "sprintSpeed",
+        "shotPower",
+        "reactions",
+        "ballControl",
+        "finishing",
+        "positioning",
+        "curve"
+      ],
+      "coreOnlyStats": [
+        "sprintSpeed",
+        "ballControl"
+      ],
       "hasBranch": true,
       "bestFit": "Poacher"
     },
     {
       "id": "shot-stopper",
       "name": "Shot Stopper",
-      "positions": ["GK"],
+      "positions": [
+        "GK"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["gkReflexes", "gkHandling", "reactions", "jumping", "strength", "gkPositioning", "gkDiving"],
-      "coreOnlyStats": ["jumping"],
+      "stats": [
+        "gkReflexes",
+        "gkHandling",
+        "reactions",
+        "jumping",
+        "strength",
+        "gkPositioning",
+        "gkDiving"
+      ],
+      "coreOnlyStats": [
+        "jumping"
+      ],
       "hasBranch": true,
       "bestFit": "Shot Stopper"
     },
     {
       "id": "stopper",
       "name": "Stopper",
-      "positions": ["CB"],
+      "positions": [
+        "CB"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "awareness", "sprintSpeed", "standingTackle", "aggression", "marking", "reactions", "slidingTackle"],
-      "coreOnlyStats": ["sprintSpeed", "standingTackle", "aggression"],
+      "stats": [
+        "acceleration",
+        "awareness",
+        "sprintSpeed",
+        "standingTackle",
+        "aggression",
+        "marking",
+        "reactions",
+        "slidingTackle"
+      ],
+      "coreOnlyStats": [
+        "sprintSpeed",
+        "standingTackle",
+        "aggression"
+      ],
       "hasBranch": true,
       "bestFit": "Cover Defender"
     },
     {
       "id": "striker",
       "name": "Striker",
-      "positions": ["ST", "CF"],
+      "positions": [
+        "ST",
+        "CF"
+      ],
       "tier": "classic",
       "lv1Bonus": 7,
       "lv2Bonus": 14,
-      "stats": ["finishing", "volleys", "shotPower"],
+      "stats": [
+        "finishing",
+        "volleys",
+        "shotPower"
+      ],
       "coreOnlyStats": [],
       "hasBranch": false,
       "bestFit": "Poacher"
@@ -271,47 +608,100 @@
     {
       "id": "sweeper-keeper",
       "name": "Sweeper Keeper",
-      "positions": ["GK"],
+      "positions": [
+        "GK"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["longPassing", "gkReflexes", "gkDiving", "gkKicking", "shortPassing", "reactions", "agility"],
-      "coreOnlyStats": ["gkDiving"],
+      "stats": [
+        "longPassing",
+        "gkReflexes",
+        "gkDiving",
+        "gkKicking",
+        "shortPassing",
+        "reactions",
+        "agility"
+      ],
+      "coreOnlyStats": [
+        "gkDiving"
+      ],
       "hasBranch": true,
       "bestFit": "Distributor"
     },
     {
       "id": "target-forward",
       "name": "Target Forward",
-      "positions": ["ST", "CF"],
+      "positions": [
+        "ST",
+        "CF"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "headingAccuracy", "shortPassing", "strength", "ballControl", "sprintSpeed", "finishing", "jumping"],
-      "coreOnlyStats": ["acceleration", "finishing", "jumping"],
+      "stats": [
+        "acceleration",
+        "headingAccuracy",
+        "shortPassing",
+        "strength",
+        "ballControl",
+        "sprintSpeed",
+        "finishing",
+        "jumping"
+      ],
+      "coreOnlyStats": [
+        "acceleration",
+        "finishing",
+        "jumping"
+      ],
       "hasBranch": true,
       "bestFit": "Target Man"
     },
     {
       "id": "traditional-winger",
       "name": "Traditional Winger",
-      "positions": ["LM", "RM", "LW", "RW"],
+      "positions": [
+        "LM",
+        "RM",
+        "LW",
+        "RW"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "crossing", "longPassing", "agility", "ballControl", "dribbling", "sprintSpeed", "curve"],
-      "coreOnlyStats": ["acceleration", "curve"],
+      "stats": [
+        "acceleration",
+        "crossing",
+        "longPassing",
+        "agility",
+        "ballControl",
+        "dribbling",
+        "sprintSpeed",
+        "curve"
+      ],
+      "coreOnlyStats": [
+        "acceleration",
+        "curve"
+      ],
       "hasBranch": true,
       "bestFit": "Touchline Winger"
     },
     {
       "id": "wide-midfielder",
       "name": "Wide Midfielder",
-      "positions": ["LM", "RM", "RW"],
+      "positions": [
+        "LM",
+        "RM",
+        "RW"
+      ],
       "tier": "classic",
       "lv1Bonus": 7,
       "lv2Bonus": 14,
-      "stats": ["crossing", "vision", "dribbling"],
+      "stats": [
+        "crossing",
+        "vision",
+        "dribbling"
+      ],
       "coreOnlyStats": [],
       "hasBranch": false,
       "bestFit": "Touchline Winger"
@@ -319,35 +709,75 @@
     {
       "id": "wide-playmaker",
       "name": "Wide Playmaker",
-      "positions": ["RM", "LW", "RW"],
+      "positions": [
+        "RM",
+        "LW",
+        "RW"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "crossing", "sprintSpeed", "agility", "ballControl", "longPassing", "shortPassing", "vision"],
-      "coreOnlyStats": ["acceleration", "vision"],
+      "stats": [
+        "acceleration",
+        "crossing",
+        "sprintSpeed",
+        "agility",
+        "ballControl",
+        "longPassing",
+        "shortPassing",
+        "vision"
+      ],
+      "coreOnlyStats": [
+        "acceleration",
+        "vision"
+      ],
       "hasBranch": true,
       "bestFit": "Touchline Winger"
     },
     {
       "id": "wingback",
       "name": "Wingback",
-      "positions": ["LB", "RB", "LWB", "RWB"],
+      "positions": [
+        "LB",
+        "RB",
+        "LWB",
+        "RWB"
+      ],
       "tier": "modern",
       "lv1Bonus": 10,
       "lv2Bonus": 20,
-      "stats": ["acceleration", "ballControl", "sprintSpeed", "agility", "awareness", "crossing", "shortPassing", "slidingTackle"],
-      "coreOnlyStats": ["sprintSpeed", "agility"],
+      "stats": [
+        "acceleration",
+        "ballControl",
+        "sprintSpeed",
+        "agility",
+        "awareness",
+        "crossing",
+        "shortPassing",
+        "slidingTackle"
+      ],
+      "coreOnlyStats": [
+        "sprintSpeed",
+        "agility"
+      ],
       "hasBranch": true,
       "bestFit": "Overlap Specialist"
     },
     {
       "id": "winger",
       "name": "Winger",
-      "positions": ["LW", "RW"],
+      "positions": [
+        "LW",
+        "RW"
+      ],
       "tier": "classic",
       "lv1Bonus": 7,
       "lv2Bonus": 14,
-      "stats": ["acceleration", "positioning", "crossing"],
+      "stats": [
+        "acceleration",
+        "positioning",
+        "crossing"
+      ],
       "coreOnlyStats": [],
       "hasBranch": false,
       "bestFit": "Touchline Winger"
