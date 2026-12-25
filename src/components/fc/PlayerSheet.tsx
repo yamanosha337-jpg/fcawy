@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ShardAmount, TradeStatus } from "./TradeBadges";
 import { faceStats } from "@/lib/face-stats";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getPlayerDetail } from "@/lib/fc.functions";
 import { Link } from "@tanstack/react-router";
@@ -34,13 +34,43 @@ export function PlayerSheet({ player, onClose }: { player: Player | null; onClos
     enabled: !!player,
     staleTime: 30 * 60_000,
   });
+  const isOpen = !!player;
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const pushedRef = useRef(false);
+
+  useEffect(() => {
+    if (!isOpen || typeof window === "undefined") return;
+    const prevState = window.history.state && typeof window.history.state === "object" ? window.history.state : {};
+    window.history.pushState({ ...prevState, fcawyPlayerSheet: true }, "");
+    pushedRef.current = true;
+    const onPopState = () => {
+      if (!pushedRef.current) return;
+      pushedRef.current = false;
+      onCloseRef.current();
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+      pushedRef.current = false;
+    };
+  }, [isOpen]);
+
+  const handleClose = useCallback(() => {
+    if (pushedRef.current && typeof window !== "undefined") {
+      pushedRef.current = false;
+      window.history.back();
+    }
+    onCloseRef.current();
+  }, []);
+
   if (!player) return null;
   const base = faceStats(player);
   const up = upgradePlayer(player.ovr, base, rank, training, player.position);
   const inCompare = compare.some((p) => p.id === player.id);
 
   return (
-    <Sheet open={!!player} onOpenChange={(o) => !o && onClose()}>
+    <Sheet open={!!player} onOpenChange={(o) => !o && handleClose()}>
       <SheetContent side="bottom" className="max-h-[92vh] overflow-y-auto rounded-t-3xl border-border bg-background">
         <SheetHeader>
           <SheetTitle className="font-display text-3xl">{player.fullName || player.playerName}</SheetTitle>
