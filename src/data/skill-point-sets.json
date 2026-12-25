@@ -1,6 +1,8 @@
 {
   "source": "All_skill_core.zip (29 unique Core Skills transcribed from FC Tactic Rank Skill Library screenshots)",
-  "bySetId": {},
+  "bySetId": {
+    "463": "false-nine"
+  },
   "coreSkills": [
     {
       "id": "advance-forward",

@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, ClipboardList, Crosshair, Dumbbell, Footprints, Gem, Send, Shield, Swords, Trophy, type LucideIcon } from "lucide-react";
+import { ChevronDown, ClipboardList, Crosshair, Dumbbell, Footprints, Gem, RotateCcw, Send, Shield, SlidersHorizontal, Sparkles, Swords, Trophy, type LucideIcon } from "lucide-react";
 import type { Player } from "@/lib/fc-types";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -79,7 +79,13 @@ function ScoreRing({ score, hue, delay }: { score: number; hue: number; delay: n
 }
 
 /** Per-mode scores and the skill-point branches for one card. An estimate built from the card's attributes. */
-export function PlayerAnalysis({ player }: { player: Player }) {
+export function PlayerAnalysis({
+  player,
+  onSkillBonusesChange,
+}: {
+  player: Player;
+  onSkillBonusesChange?: (bonuses: Record<string, number>) => void;
+}) {
   const { lang } = useI18n();
   const ar = lang === "ar";
   const [rank, setRank] = useState(5);
@@ -91,6 +97,7 @@ export function PlayerAnalysis({ player }: { player: Player }) {
   const positionCores = useMemo(() => getCoreSkillsForPosition(player.position), [player.position]);
   const [selectedCoreId, setSelectedCoreId] = useState<string>("");
   const [coreLevel, setCoreLevel] = useState<1 | 2>(2);
+  const [tryOpen, setTryOpen] = useState(false);
   const selectedCore = useMemo(
     () => (selectedCoreId ? getCoreSkillById(selectedCoreId) : mappedCore),
     [selectedCoreId, mappedCore],
@@ -230,13 +237,56 @@ export function PlayerAnalysis({ player }: { player: Player }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-1 rounded-2xl bg-muted p-1" role="tablist" aria-label="Skill points mode">
-            {skillModes.map((m) => (
-              <button key={m.key} type="button" role="tab" aria-selected={skillMode === m.key} onClick={() => chooseMode(m.key)}
-                className={cn("rounded-xl px-2 py-2 text-xs font-bold transition", skillMode === m.key ? "bg-primary text-primary-foreground shadow-glow" : "text-muted-foreground hover:text-foreground")}>
-                {ar ? m.ar : m.en}
-              </button>
-            ))}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setSkillMode("auto");
+                setCoreLevel(2);
+                if (!selectedCoreId && !mappedCore && positionCores[0]) {
+                  setSelectedCoreId(positionCores[0].id);
+                }
+              }}
+              className={cn(
+                "inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition",
+                skillMode === "auto"
+                  ? "border-primary bg-primary text-primary-foreground shadow-glow"
+                  : "border-primary/40 bg-primary/10 text-primary hover:bg-primary/20",
+              )}
+            >
+              <Sparkles className="size-3.5" /> {ar ? "مسار الذكاء (AI Path)" : "AI Path"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const nextOpen = !tryOpen;
+                setTryOpen(nextOpen);
+                if (nextOpen && skillMode !== "manual") {
+                  setManual(autoPicks);
+                  setSkillMode("manual");
+                }
+              }}
+              aria-expanded={tryOpen}
+              className={cn(
+                "inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition",
+                tryOpen || skillMode === "manual"
+                  ? "border-accent bg-accent/20 text-accent"
+                  : "border-border bg-muted/60 text-foreground hover:bg-muted",
+              )}
+            >
+              <SlidersHorizontal className="size-3.5" /> {ar ? "جرّب النقط" : "Try Skill Points"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSkillMode("off");
+                setSelectedCoreId("");
+                setTryOpen(false);
+              }}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-muted/50 px-3 py-2 text-xs font-bold text-muted-foreground transition hover:text-foreground"
+            >
+              <RotateCcw className="size-3.5" /> {ar ? "مسح" : "Clear"}
+            </button>
           </div>
 
           {skillMode === "auto" && (
